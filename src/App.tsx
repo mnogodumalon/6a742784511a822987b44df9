@@ -18,6 +18,8 @@ import AuftragsverwaltungDetailPage from '@/pages/AuftragsverwaltungDetailPage';
 import RechnungsverwaltungPage from '@/pages/RechnungsverwaltungPage';
 import RechnungsverwaltungDetailPage from '@/pages/RechnungsverwaltungDetailPage';
 // <custom:imports>
+const IntentJahresinspektionPage = lazy(() => import('@/pages/intents/JahresinspektionPage'));
+const IntentRechnungPdfPage = lazy(() => import('@/pages/intents/RechnungPdfPage'));
 // </custom:imports>
 
 // Lazy: public pages live outside <Layout> and only load on /#/public/:slug —
@@ -45,6 +47,8 @@ export default function App() {
                 <Route path="admin" element={<AdminPage />} />
                 <Route path="verwaltung/oeffentliche-seiten" element={<PublicPagesAdmin />} />
                 {/* <custom:routes> */}
+                <Route path="intents/jahresinspektion" element={<Suspense fallback={null}><IntentJahresinspektionPage /></Suspense>} />
+                <Route path="intents/rechnung-pdf" element={<Suspense fallback={null}><IntentRechnungPdfPage /></Suspense>} />
                 {/* </custom:routes> */}
               </Route>
             </Routes>
