@@ -1,0 +1,51 @@
+{
+  "KundenverwaltungDialog.tsx": {
+    "vorname": "z. B. Max",
+    "nachname": "z. B. Müller",
+    "telefon": "z. B. +49 123 456789",
+    "email": "z. B. max@example.com",
+    "strasse": "z. B. Hauptstraße",
+    "hausnummer": "z. B. 42",
+    "plz": "z. B. 10115",
+    "ort": "z. B. Berlin",
+    "notizen": "Besondere Wünsche, Hinweise..."
+  },
+  "FahrzeugverwaltungDialog.tsx": {
+    "kennzeichen": "z. B. BK-LS-123",
+    "marke": "z. B. Volkswagen",
+    "modell": "z. B. Golf",
+    "baujahr": "z. B. 2022",
+    "fin": "z. B. WVWZZZ3CZ9E123456",
+    "kilometerstand": "z. B. 45000",
+    "kraftstoff": "z. B. Diesel, Benzin",
+    "kunde": "Kundenname wählen",
+    "fahrzeug_notizen": "Besonderheiten, Wartungsplan..."
+  },
+  "AuftragsverwaltungDialog.tsx": {
+    "auftragsnummer": "z. B. AU-2026-001",
+    "auftragstyp": "Art auswählen",
+    "arbeitsbeschreibung": "Was ist zu tun? Umfang, Besonderheiten, Material...",
+    "wunschtermin": "Wann soll es gemacht werden?",
+    "status": "Status auswählen",
+    "prioritaet": "Wie dringend?",
+    "fahrzeug": "Welches Fahrzeug?",
+    "kunde": "Welcher Kunde?",
+    "geschaetzter_preis": "z. B. 150,00",
+    "auftrag_notizen": "Interne Hinweise, Besonderheiten..."
+  },
+  "RechnungsverwaltungDialog.tsx": {
+    "rechnungsnummer": "z. B. RG-2026-001",
+    "rechnungsdatum": "Wann wurde die Rechnung gestellt?",
+    "nettobetrag": "z. B. 100,00",
+    "mwst_satz": "Steuersatz wählen",
+    "mwst_betrag": "Berechnet sich automatisch",
+    "gesamtbetrag": "Berechnet sich automatisch",
+    "zahlungsstatus": "Zahlungsstatus wählen",
+    "zahlungsdatum": "Wann wurde bezahlt? (optional)",
+    "zahlungsart": "z. B. Überweisung, Barzahlung",
+    "kunde": "Welcher Kunde?",
+    "auftrag": "Zu welchem Auftrag? (optional)",
+    "rechnung_notizen": "Interne Vermerke, Besonderheiten...",
+    "faelligkeitsdatum": "Zahlungsfrist setzen"
+  }
+}

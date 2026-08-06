@@ -1,0 +1,28 @@
+{
+  "entities": {
+    "Kundenverwaltung": {
+      "placeholders_set": 9,
+      "defaults_keys": [],
+      "computed_keys": [],
+      "reason": "Reine Stammdaten (Name, Kontakt, Adresse) — keine Preisfelder, keine Lookup-Ketten mit Preisen, keine berechenbaren Größen. Keine Basis für computed-Formeln."
+    },
+    "Fahrzeugverwaltung": {
+      "placeholders_set": 9,
+      "defaults_keys": [],
+      "computed_keys": [],
+      "reason": "Fahrzeugstammdaten mit technischen Kenngrößen (Baujahr, Kilometerstand). Ein applookup auf Kundenverwaltung, aber kein Preis-Target. Keine berechenbaren Aggregationen erkennbar."
+    },
+    "Auftragsverwaltung": {
+      "placeholders_set": 10,
+      "defaults_keys": ["status", "prioritaet"],
+      "computed_keys": [],
+      "reason": "Aufträge mit Auftragstyp, Wunschtermin und geschätztem Preis. Geschätzter Preis ist ein vom User manuell einzugebender Schätzwert — keine automatische Multiplikation möglich (keine Arbeitsstunden oder Menge-Felder für Berechnung vorhanden)."
+    },
+    "Rechnungsverwaltung": {
+      "placeholders_set": 13,
+      "defaults_keys": ["rechnungsdatum", "faelligkeitsdatum", "zahlungsstatus", "mwst_satz"],
+      "computed_keys": ["mwst_betrag", "gesamtbetrag"],
+      "reason": "Klassische Rechnungs-Entity mit expliziter Netto-Brutto-Trennung. Drei separate Datumfelder (Rechnungsdatum, Zahlungsdatum, Fälligkeitsdatum). MWST-Betrag bedingt nach Satz (7 %, 19 %, 0 %), Gesamtbetrag = Netto + MWST. Beide computed mit MODUS-2 Funktionen für Lookup-abhängige Berechnung."
+    }
+  }
+}
