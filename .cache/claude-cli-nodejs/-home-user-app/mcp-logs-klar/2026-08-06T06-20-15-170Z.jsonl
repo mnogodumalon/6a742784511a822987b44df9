@@ -1,4 +1,0 @@
-{"debug":"Calling MCP tool: build_intent_pages","timestamp":"2026-08-06T06:21:04.519Z","sessionId":"292937c9-0e16-4f36-af0e-fdb4a3a92a38","cwd":"/home/user/app"}
-{"debug":"Tool 'build_intent_pages' still running (30s elapsed)","timestamp":"2026-08-06T06:21:34.519Z","sessionId":"292937c9-0e16-4f36-af0e-fdb4a3a92a38","cwd":"/home/user/app"}
-{"debug":"Tool 'build_intent_pages' still running (60s elapsed)","timestamp":"2026-08-06T06:22:04.520Z","sessionId":"292937c9-0e16-4f36-af0e-fdb4a3a92a38","cwd":"/home/user/app"}
-{"debug":"Tool 'build_intent_pages' completed successfully in 1m 10s","timestamp":"2026-08-06T06:22:14.738Z","sessionId":"292937c9-0e16-4f36-af0e-fdb4a3a92a38","cwd":"/home/user/app"}

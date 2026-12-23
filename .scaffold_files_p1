@@ -3,10 +3,30 @@ Same rule as .scaffold_context: these files are pre-generated; never Read the so
 
 ## src/types/app.ts
 ```
+import { lookupLabel } from '@/i18n';
+
 // AUTOMATICALLY GENERATED TYPES - DO NOT EDIT
 
 export type LookupValue = { key: string; label: string };
+/** A raw record URL (applookup reference). NEVER render this directly
+ *  in JSX — it is a URL, not a display value. Show the enriched `*Name`
+ *  field or resolve it via the entity map instead. Assignable to/from
+ *  string everywhere; the `& {}` keeps the alias NAME visible in tsc
+ *  error messages (a plain primitive alias gets normalized away). */
+export type RecordUrl = string & {};
 export type GeoLocation = { lat: number; long: number; info?: string };
+/** A geo value as the REST API takes it on WRITE: `info` is required there
+ *  (400 illegal_field_value "must contain the key 'info'" without it). A point
+ *  nobody named — the device's position, a map click — is named by its
+ *  coordinates. Every write path calls this (service, public client); anything
+ *  that is not a point passes through untouched. */
+export function geoForWire(v: unknown): unknown {
+  if (!v || typeof v !== 'object' || Array.isArray(v)) return v;
+  const g = v as { lat?: unknown; long?: unknown; info?: unknown };
+  if (typeof g.lat !== 'number' || typeof g.long !== 'number') return v;
+  if (typeof g.info === 'string' && g.info.trim()) return v;
+  return { ...g, info: `${g.lat.toFixed(5)}, ${g.long.toFixed(5)}` };
+}
 
 export type AttachmentType = 'file' | 'note' | 'url' | 'json';
 export interface Attachment {
@@ -67,7 +87,7 @@ export interface Fahrzeugverwaltung {
     fin?: string;
     kilometerstand?: number;
     kraftstoff?: LookupValue;
-    kunde?: string; // applookup -> URL zu 'Kundenverwaltung' Record
+    kunde?: RecordUrl; // applookup -> URL zu 'Kundenverwaltung' Record
     fahrzeug_notizen?: string;
   };
 }
@@ -89,8 +109,8 @@ export interface Auftragsverwaltung {
     wunschtermin?: string; // Format: YYYY-MM-DD oder ISO String
     status?: LookupValue;
     prioritaet?: LookupValue;
-    fahrzeug?: string; // applookup -> URL zu 'Fahrzeugverwaltung' Record
-    kunde?: string; // applookup -> URL zu 'Kundenverwaltung' Record
+    fahrzeug?: RecordUrl; // applookup -> URL zu 'Fahrzeugverwaltung' Record
+    kunde?: RecordUrl; // applookup -> URL zu 'Kundenverwaltung' Record
     geschaetzter_preis?: number;
     auftrag_notizen?: string;
   };
@@ -116,8 +136,8 @@ export interface Rechnungsverwaltung {
     zahlungsstatus?: LookupValue;
     zahlungsdatum?: string; // Format: YYYY-MM-DD oder ISO String
     zahlungsart?: LookupValue;
-    kunde?: string; // applookup -> URL zu 'Kundenverwaltung' Record
-    auftrag?: string; // applookup -> URL zu 'Auftragsverwaltung' Record
+    kunde?: RecordUrl; // applookup -> URL zu 'Kundenverwaltung' Record
+    auftrag?: RecordUrl; // applookup -> URL zu 'Auftragsverwaltung' Record
     rechnung_pdf?: string;
     rechnung_notizen?: string;
     faelligkeitsdatum?: string; // Format: YYYY-MM-DD oder ISO String
@@ -134,19 +154,27 @@ export const APP_IDS = {
 
 export const LOOKUP_OPTIONS: Record<string, Record<string, {key: string, label: string}[]>> = {
   'fahrzeugverwaltung': {
-    kraftstoff: [{ key: "benzin", label: "Benzin" }, { key: "diesel", label: "Diesel" }, { key: "elektro", label: "Elektro" }, { key: "hybrid", label: "Hybrid" }, { key: "cng", label: "Erdgas (CNG)" }, { key: "sonstige", label: "Sonstige" }],
+    kraftstoff: [{ key: "benzin", get label() { return lookupLabel('fahrzeugverwaltung', 'kraftstoff', "benzin") ?? "Benzin"; } }, { key: "diesel", get label() { return lookupLabel('fahrzeugverwaltung', 'kraftstoff', "diesel") ?? "Diesel"; } }, { key: "elektro", get label() { return lookupLabel('fahrzeugverwaltung', 'kraftstoff', "elektro") ?? "Elektro"; } }, { key: "hybrid", get label() { return lookupLabel('fahrzeugverwaltung', 'kraftstoff', "hybrid") ?? "Hybrid"; } }, { key: "cng", get label() { return lookupLabel('fahrzeugverwaltung', 'kraftstoff', "cng") ?? "Erdgas (CNG)"; } }, { key: "sonstige", get label() { return lookupLabel('fahrzeugverwaltung', 'kraftstoff', "sonstige") ?? "Sonstige"; } }],
   },
   'auftragsverwaltung': {
-    auftragstyp: [{ key: "jahresinspektion", label: "Jahresinspektion" }, { key: "reparatur", label: "Reparatur" }, { key: "reifenwechsel", label: "Reifenwechsel" }, { key: "hu_au", label: "HU/AU-Vorbereitung" }, { key: "oelwechsel", label: "Ölwechsel" }, { key: "sonstiges", label: "Sonstiges" }],
-    status: [{ key: "offen", label: "Offen" }, { key: "in_bearbeitung", label: "In Bearbeitung" }, { key: "abgeschlossen", label: "Abgeschlossen" }, { key: "storniert", label: "Storniert" }],
-    prioritaet: [{ key: "niedrig", label: "Niedrig" }, { key: "normal", label: "Normal" }, { key: "hoch", label: "Hoch" }],
+    auftragstyp: [{ key: "jahresinspektion", get label() { return lookupLabel('auftragsverwaltung', 'auftragstyp', "jahresinspektion") ?? "Jahresinspektion"; } }, { key: "reparatur", get label() { return lookupLabel('auftragsverwaltung', 'auftragstyp', "reparatur") ?? "Reparatur"; } }, { key: "reifenwechsel", get label() { return lookupLabel('auftragsverwaltung', 'auftragstyp', "reifenwechsel") ?? "Reifenwechsel"; } }, { key: "hu_au", get label() { return lookupLabel('auftragsverwaltung', 'auftragstyp', "hu_au") ?? "HU/AU-Vorbereitung"; } }, { key: "oelwechsel", get label() { return lookupLabel('auftragsverwaltung', 'auftragstyp', "oelwechsel") ?? "Ölwechsel"; } }, { key: "sonstiges", get label() { return lookupLabel('auftragsverwaltung', 'auftragstyp', "sonstiges") ?? "Sonstiges"; } }],
+    status: [{ key: "offen", get label() { return lookupLabel('auftragsverwaltung', 'status', "offen") ?? "Offen"; } }, { key: "in_bearbeitung", get label() { return lookupLabel('auftragsverwaltung', 'status', "in_bearbeitung") ?? "In Bearbeitung"; } }, { key: "abgeschlossen", get label() { return lookupLabel('auftragsverwaltung', 'status', "abgeschlossen") ?? "Abgeschlossen"; } }, { key: "storniert", get label() { return lookupLabel('auftragsverwaltung', 'status', "storniert") ?? "Storniert"; } }],
+    prioritaet: [{ key: "niedrig", get label() { return lookupLabel('auftragsverwaltung', 'prioritaet', "niedrig") ?? "Niedrig"; } }, { key: "normal", get label() { return lookupLabel('auftragsverwaltung', 'prioritaet', "normal") ?? "Normal"; } }, { key: "hoch", get label() { return lookupLabel('auftragsverwaltung', 'prioritaet', "hoch") ?? "Hoch"; } }],
   },
   'rechnungsverwaltung': {
-    mwst_satz: [{ key: "mwst_7", label: "7 %" }, { key: "mwst_19", label: "19 %" }, { key: "mwst_0", label: "0 %" }],
-    zahlungsstatus: [{ key: "offen", label: "Offen" }, { key: "bezahlt", label: "Bezahlt" }, { key: "ueberfaellig", label: "Überfällig" }, { key: "teilbezahlt", label: "Teilbezahlt" }, { key: "storniert", label: "Storniert" }],
-    zahlungsart: [{ key: "bar", label: "Barzahlung" }, { key: "ec_karte", label: "EC-Karte" }, { key: "ueberweisung", label: "Überweisung" }, { key: "kreditkarte", label: "Kreditkarte" }],
+    mwst_satz: [{ key: "mwst_19", get label() { return lookupLabel('rechnungsverwaltung', 'mwst_satz', "mwst_19") ?? "19 %"; } }, { key: "mwst_7", get label() { return lookupLabel('rechnungsverwaltung', 'mwst_satz', "mwst_7") ?? "7 %"; } }, { key: "mwst_0", get label() { return lookupLabel('rechnungsverwaltung', 'mwst_satz', "mwst_0") ?? "0 %"; } }],
+    zahlungsstatus: [{ key: "offen", get label() { return lookupLabel('rechnungsverwaltung', 'zahlungsstatus', "offen") ?? "Offen"; } }, { key: "bezahlt", get label() { return lookupLabel('rechnungsverwaltung', 'zahlungsstatus', "bezahlt") ?? "Bezahlt"; } }, { key: "ueberfaellig", get label() { return lookupLabel('rechnungsverwaltung', 'zahlungsstatus', "ueberfaellig") ?? "Überfällig"; } }, { key: "teilbezahlt", get label() { return lookupLabel('rechnungsverwaltung', 'zahlungsstatus', "teilbezahlt") ?? "Teilbezahlt"; } }, { key: "storniert", get label() { return lookupLabel('rechnungsverwaltung', 'zahlungsstatus', "storniert") ?? "Storniert"; } }],
+    zahlungsart: [{ key: "bar", get label() { return lookupLabel('rechnungsverwaltung', 'zahlungsart', "bar") ?? "Barzahlung"; } }, { key: "ec_karte", get label() { return lookupLabel('rechnungsverwaltung', 'zahlungsart', "ec_karte") ?? "EC-Karte"; } }, { key: "ueberweisung", get label() { return lookupLabel('rechnungsverwaltung', 'zahlungsart', "ueberweisung") ?? "Überweisung"; } }, { key: "kreditkarte", get label() { return lookupLabel('rechnungsverwaltung', 'zahlungsart', "kreditkarte") ?? "Kreditkarte"; } }],
   },
 };
+
+// Optimistic LookupValue writes: never re-type a label — resolve the schema
+// option instead (its label is a locale-aware getter; falls back to the key).
+// WRONG: status: { key: 'offen', label: 'Offen' }   (frozen in one language)
+// RIGHT: status: lookupOption('<appKey>', 'status', 'offen')
+export function lookupOption(app: string, field: string, key: string): LookupValue {
+  return LOOKUP_OPTIONS[app]?.[field]?.find(o => o.key === key) ?? { key, label: key };
+}
 
 export const FIELD_TYPES: Record<string, Record<string, string>> = {
   'kundenverwaltung': {
@@ -225,12 +253,15 @@ export type CreateRechnungsverwaltung = StripLookup<Rechnungsverwaltung['fields'
 ## src/services/livingAppsService.ts
 ```
 // AUTOMATICALLY GENERATED SERVICE
-import { APP_IDS, LOOKUP_OPTIONS, FIELD_TYPES } from '@/types/app';
+import { APP_IDS, LOOKUP_OPTIONS, FIELD_TYPES, geoForWire } from '@/types/app';
 import { ensureUploadableImage } from '@/lib/ai';
+import { REST_URL, restFetch } from '@/lib/origin';
+import { reportFailedWrite } from '@/lib/sentry';
 import type { Kundenverwaltung, Fahrzeugverwaltung, Auftragsverwaltung, Rechnungsverwaltung, CreateKundenverwaltung, CreateFahrzeugverwaltung, CreateAuftragsverwaltung, CreateRechnungsverwaltung } from '@/types/app';
 
-// Base Configuration
-const API_BASE_URL = 'https://ci04.ci.xist4c.de/rest';
+// Base Configuration — the host is a RUNTIME fact (lib/origin.ts):
+// a bundle copied to another LA instance must talk to THAT instance.
+const API_BASE_URL = REST_URL;
 
 // --- HELPER FUNCTIONS ---
 export function extractRecordId(url: unknown): string | null {
@@ -256,12 +287,15 @@ export function extractRecordIds(urls: unknown): string[] {
 }
 
 export function createRecordUrl(appId: string, recordId: string): string {
-  return `https://ci04.ci.xist4c.de/rest/apps/${appId}/records/${recordId}`;
+  return `${API_BASE_URL}/apps/${appId}/records/${recordId}`;
 }
 
 export class LivingAppsApiError extends Error {
   status: number;
   type?: string;
+  /** Stable error type identifier — the last path segment of `type`
+   *  (v1: `…/rest/v1/docs/errors/<id>`, e.g. `no_app_permission`). */
+  code?: string;
   control_identifier?: string;
   control_type?: string;
   field_type?: string;
@@ -272,6 +306,7 @@ export class LivingAppsApiError extends Error {
     this.status = status;
     if (raw) {
       this.type = typeof raw.type === 'string' ? raw.type : undefined;
+      this.code = this.type ? this.type.replace(/\/+$/, '').split('/').pop() : undefined;
       this.control_identifier = typeof raw.control_identifier === 'string' ? raw.control_identifier : undefined;
       this.control_type = typeof raw.control_type === 'string' ? raw.control_type : undefined;
       this.field_type = typeof raw.field_type === 'string' ? raw.field_type : undefined;
@@ -299,6 +334,43 @@ async function parseErrorBody(response: Response): Promise<{ message: string; ra
 export interface CallApiOptions {
   /** Skip errorbus dispatch for expected failures (e.g. optional-param 404s). */
   silent?: boolean;
+  /** Abort the request (a keystroke replacing the previous search). */
+  signal?: AbortSignal;
+}
+
+/** Query options of GET /apps/{id}/records — filter/orderby are vSQL (see the journey layer's
+ *  buildSearchFilter; never concatenate user input into them yourself). */
+export interface RecordQuery {
+  filter?: string;
+  orderby?: string[];
+  limit?: number;
+  offset?: number;
+  /** Field projection (`field=` repeated). The record's `fields` then holds ONLY these keys. */
+  fields?: string[];
+  signal?: AbortSignal;
+  /** A read a display surface repeats (polling, a live board): a network failure
+ *  is no toast — the surface keeps its last state and says it is stale (S-9). */
+  silent?: boolean;
+}
+// URLSearchParams encodes spaces as `+` — the API accepts it (verified live
+// 2026-09-02: orderby=r.v_nachname+asc → 200, sorted; filter with + → 200).
+export function recordQueryString(q: RecordQuery): string {
+  const p = new URLSearchParams();
+  if (q.filter) p.set('filter', q.filter);
+  for (const o of q.orderby ?? []) p.append('orderby', o);
+  for (const f of q.fields ?? []) p.append('field', f);
+  if (q.limit !== undefined) p.set('limit', String(Math.max(1, Math.floor(q.limit))));
+  if (q.offset !== undefined) p.set('offset', String(Math.max(0, Math.floor(q.offset))));
+  const s = p.toString();
+  return s ? `?${s}` : '';
+}
+/** `[[n]]` from aggregate_records?value=count() -> n; `[]` -> 0; anything else -> 0 (never NaN). */
+export function parseAggregateCount(data: unknown): number {
+  if (!Array.isArray(data)) return 0;
+  if (data.length === 0) return 0;
+  const first = data[0];
+  const n = Array.isArray(first) ? Number(first[0]) : Number(first);
+  return Number.isFinite(n) ? n : 0;
 }
 
 /** What the create and update helpers resolve to. Same `record_id`
@@ -313,28 +385,43 @@ export interface MutationResult {
   [key: string]: any;
 }
 
+/** The entity (APP_IDS key, lower case) a REST endpoint writes to — for the
+ *  failed-write report, which names the entity, never the record. */
+function entityOfEndpoint(endpoint: string): string | undefined {
+  const m = /\/apps\/([a-f0-9]{24})/.exec(endpoint);
+  if (!m) return undefined;
+  return (Object.keys(APP_IDS) as (keyof typeof APP_IDS)[]).find(k => APP_IDS[k] === m[1])?.toLowerCase();
+}
+
 async function callApi(method: string, endpoint: string, data?: any, options?: CallApiOptions) {
   const silent = options?.silent === true;
   let response: Response;
   try {
-    response = await fetch(`${API_BASE_URL}${endpoint}`, {
+    response = await restFetch(`${API_BASE_URL}${endpoint}`, {
       method,
       headers: { 'Content-Type': 'application/json' },
       credentials: 'include',  // Nutze Session Cookies für Auth
+      signal: options?.signal,
       body: data ? JSON.stringify(data) : undefined
     });
   } catch (netErr) {
+    // A search the user typed past is cancelled, not broken — it must not
+    // raise an error toast on its way out.
+    if (netErr instanceof Error && netErr.name === 'AbortError') throw netErr;
     const message = netErr instanceof Error ? netErr.message : String(netErr);
     if (!silent) {
       window.dispatchEvent(new CustomEvent('errorbus:emit', { detail: {
         source: 'network', message, status: 0,
       } }));
     }
+    if (method !== 'GET') reportFailedWrite({ method, status: 0, entity: entityOfEndpoint(endpoint) });
     throw netErr;
   }
   if (!response.ok) {
-    // 401/403 go to the login screen only — never to the errorbus (repair can't fix auth).
-    const isAuthError = response.status === 401 || response.status === 403;
+    // 401 = not signed in → the login screen, never the errorbus (repair can't fix auth).
+    // 403 = signed in, but this list is not theirs to read or write: a notice,
+    // the page stays (05.10.2026 — it used to say „not logged in“ and blank everything).
+    const isAuthError = response.status === 401;
     if (isAuthError) window.dispatchEvent(new Event('auth-error'));
     const { message, raw } = await parseErrorBody(response);
     const err = new LivingAppsApiError(message, response.status, raw);
@@ -349,6 +436,11 @@ async function callApi(method: string, endpoint: string, data?: any, options?: C
         detail: err.detail,
         message: err.message,
       } }));
+    }
+    // A refused write goes to Sentry as well as to the toast: the user sees it,
+    // now we do too (27.10.2026 — not one failed save had ever reached Sentry).
+    if (method !== 'GET') {
+      reportFailedWrite({ method, status: err.status, code: err.code, field: err.control_identifier, entity: entityOfEndpoint(endpoint) });
     }
     throw err;
   }
@@ -365,13 +457,16 @@ export async function uploadFile(file: File | Blob, filename?: string): Promise<
   if (file instanceof File) file = await ensureUploadableImage(file);
   const formData = new FormData();
   formData.append('file', file, filename ?? (file instanceof File ? file.name : 'upload'));
-  const res = await fetch(`${API_BASE_URL}/files`, {
+  const res = await restFetch(`${API_BASE_URL}/files`, {
     method: 'POST',
     credentials: 'include',
     body: formData,
   });
   if (!res.ok) {
-    if (res.status === 401 || res.status === 403) window.dispatchEvent(new Event('auth-error'));
+    if (res.status === 401) window.dispatchEvent(new Event('auth-error'));
+    else if (res.status === 403) window.dispatchEvent(new CustomEvent('errorbus:emit', { detail: {
+      source: 'api', status: 403, message: 'File upload failed: 403',
+    } }));
     throw new Error(`File upload failed: ${res.status}`);
   }
   const data = await res.json();
@@ -425,6 +520,69 @@ function enrichLookupFields<T extends { fields: Record<string, unknown> }>(
   });
 }
 
+/** A textarea that HOLDS A LIST but was typed on one line.
+ *
+ *  Rendering such a field as tiles/bullets is the natural thing to do, and
+ *  the natural way to write it is `value.split('\n')` — one item per line
+ *  is the convention every form implies. Owners type differently though:
+ *  a live landing page collapsed five services into ONE tile because the
+ *  record held 'Tagesbetreuung, Übernachtung, …' without a single line
+ *  break. Normalizing HERE makes that natural split correct whatever was
+ *  typed, instead of asking every page to re-derive the heuristic.
+ *
+ *  Deliberately conservative — prose must survive untouched:
+ *    · already has line breaks  → left alone (the author's own structure)
+ *    · ; • · |                  → unambiguous separators, 2 parts suffice
+ *    · commas                   → only with 3+ parts that all read like
+ *                                 labels: short, at most four words, no
+ *                                 sentence punctuation. A prose clause like
+ *                                 "Katzen und Kleintiere aller Rassen" is
+ *                                 short enough but not wordy-short.
+ *  Anything else stays as it is, so a wrong guess degrades to today's
+ *  behaviour (one item), never to mangled prose. */
+const LIST_LABEL_MAX = 40;
+const LIST_LABEL_MAX_WORDS = 4;
+function listTextToLines(text: string): string {
+  if (!text || /\r?\n/.test(text)) return text;
+  const bulleted = text.split(/\s*[;•·|]\s*/).map(s => s.trim()).filter(Boolean);
+  if (bulleted.length >= 2) return bulleted.join('\n');
+  const parts = text.split(/\s*,\s*/).map(s => s.trim()).filter(Boolean);
+  const looksLikeLabels = parts.length >= 3 && parts.every(p =>
+    p.length <= LIST_LABEL_MAX
+    && p.split(/\s+/).length <= LIST_LABEL_MAX_WORDS
+    && !/[.!?:]$/.test(p));
+  return looksLikeLabels ? parts.join('\n') : text;
+}
+
+function normalizeListTextareas<T extends { fields: Record<string, unknown> }>(
+  records: T[], entityKey: string
+): T[] {
+  const types = FIELD_TYPES[entityKey];
+  if (!types) return records;
+  const areas = Object.keys(types).filter(k => types[k] === 'string/textarea');
+  if (areas.length === 0) return records;
+  return records.map(r => {
+    let touched = false;
+    const fields = { ...r.fields };
+    for (const key of areas) {
+      const val = fields[key];
+      if (typeof val !== 'string') continue;
+      const next = listTextToLines(val);
+      if (next !== val) { fields[key] = next; touched = true; }
+    }
+    return touched ? ({ ...r, fields } as T) : r;
+  });
+}
+
+/** The one post-processing step every READ goes through: lookup objects
+ *  attached, list-ish textareas line-broken. Read helpers call this, not
+ *  the individual passes. */
+function hydrateRecords<T extends { fields: Record<string, unknown> }>(
+  records: T[], entityKey: string
+): T[] {
+  return normalizeListTextareas(enrichLookupFields(records, entityKey), entityKey);
+}
+
 /** Normalize fields for API writes: strip lookup objects to keys, fix date formats. */
 export function cleanFieldsForApi(
   fields: Record<string, unknown>,
@@ -458,6 +616,8 @@ export function cleanFieldsForApi(
       if ((ft.startsWith('lookup/')) && val === undefined) { clean[k] = null; continue; }
       // multiplelookup fields: undefined/null → [] (clear multi lookup)
       if ((ft.startsWith('multiplelookup/')) && (val === undefined || val === null)) { clean[k] = []; continue; }
+      // geo: the API refuses a point without `info`
+      if (ft === 'geo') { clean[k] = geoForWire(val); continue; }
       if (typeof val !== 'string' || !val) continue;
       if (ft === 'date/datetimeminute') clean[k] = val.slice(0, 16);
       else if (ft === 'date/date') clean[k] = val.slice(0, 10);
@@ -533,9 +693,18 @@ export async function getAppGroups(): Promise<AppGroupInfo[]> {
     })
     .sort((a, b) => b.createdat.localeCompare(a.createdat));
 
-  // Check which appgroups have a deployed dashboard via app params
+  // Check which appgroups have a deployed dashboard via app params. The
+  // namespaced klar.dashboard_url is readable for every member; members
+  // without app_edit get a 404 for la_page_header_additional_url.
+  const dashboardParam = async (appId: string) => {
+    try {
+      const p = await callApi('GET', `/apps/${appId}/params/klar.dashboard_url`, undefined, { silent: true });
+      if (p && typeof p.value === 'string' && p.value.length > 0) return p;
+    } catch { /* not written yet: fall back */ }
+    return callApi('GET', `/apps/${appId}/params/la_page_header_additional_url`, undefined, { silent: true });
+  };
   const paramChecks = await Promise.allSettled(
-    groups.map(g => callApi('GET', `/apps/${(g as any)._firstAppId}/params/la_page_header_additional_url`, undefined, { silent: true }))
+    groups.map(g => dashboardParam((g as any)._firstAppId))
   );
   paramChecks.forEach((result, i) => {
     if (result.status !== 'fulfilled' || !result.value) return;
@@ -560,12 +729,24 @@ export class LivingAppsService {
       record_id: id, ...rec,
       createdat: rec.created_at ?? '', updatedat: rec.updated_at ?? null,
     })) as Kundenverwaltung[];
-    return enrichLookupFields(records, 'kundenverwaltung');
+    return hydrateRecords(records, 'kundenverwaltung');
+  }
+  static async queryKundenverwaltung(q: RecordQuery = {}): Promise<Kundenverwaltung[]> {
+    const data = await callApi('GET', `/apps/${APP_IDS.KUNDENVERWALTUNG}/records${recordQueryString(q)}`, undefined, { signal: q.signal, silent: q.silent });
+    const records = Object.entries(data).map(([id, rec]: [string, any]) => ({
+      record_id: id, ...rec,
+      createdat: rec.created_at ?? '', updatedat: rec.updated_at ?? null,
+    })) as Kundenverwaltung[];
+    return hydrateRecords(records, 'kundenverwaltung');
+  }
+  static async countKundenverwaltung(filter?: string, signal?: AbortSignal): Promise<number> {
+    const data = await callApi('GET', `/apps/${APP_IDS.KUNDENVERWALTUNG}/aggregate_records${recordQueryString({ filter })}${filter ? '&' : '?'}value=count()`, undefined, { signal, silent: true });
+    return parseAggregateCount(data);
   }
   static async getKundenverwaltungEntry(id: string): Promise<Kundenverwaltung | undefined> {
     const data = await callApi('GET', `/apps/${APP_IDS.KUNDENVERWALTUNG}/records/${id}`);
     const record = { record_id: data.id, ...data, createdat: data.created_at ?? '', updatedat: data.updated_at ?? null } as Kundenverwaltung;
-    return enrichLookupFields([record], 'kundenverwaltung')[0];
+    return hydrateRecords([record], 'kundenverwaltung')[0];
   }
   static async createKundenverwaltungEntry(fields: CreateKundenverwaltung): Promise<MutationResult> {
     const data = await callApi('POST', `/apps/${APP_IDS.KUNDENVERWALTUNG}/records`, { fields: cleanFieldsForApi(fields as any, 'kundenverwaltung') });
@@ -576,7 +757,9 @@ export class LivingAppsService {
     return { ...data, record_id: data.id };
   }
   static async deleteKundenverwaltungEntry(id: string) {
-    return callApi('DELETE', `/apps/${APP_IDS.KUNDENVERWALTUNG}/records/${id}`);
+    const out = await callApi('DELETE', `/apps/${APP_IDS.KUNDENVERWALTUNG}/records/${id}`);
+    void import('@/lib/publicDoors').then(m => m.deleteDoorsAfterDelete('kundenverwaltung', id)).catch(() => {});
+    return out;
   }
 
   // --- FAHRZEUGVERWALTUNG ---
@@ -586,12 +769,24 @@ export class LivingAppsService {
       record_id: id, ...rec,
       createdat: rec.created_at ?? '', updatedat: rec.updated_at ?? null,
     })) as Fahrzeugverwaltung[];
-    return enrichLookupFields(records, 'fahrzeugverwaltung');
+    return hydrateRecords(records, 'fahrzeugverwaltung');
+  }
+  static async queryFahrzeugverwaltung(q: RecordQuery = {}): Promise<Fahrzeugverwaltung[]> {
+    const data = await callApi('GET', `/apps/${APP_IDS.FAHRZEUGVERWALTUNG}/records${recordQueryString(q)}`, undefined, { signal: q.signal, silent: q.silent });
+    const records = Object.entries(data).map(([id, rec]: [string, any]) => ({
+      record_id: id, ...rec,
+      createdat: rec.created_at ?? '', updatedat: rec.updated_at ?? null,
+    })) as Fahrzeugverwaltung[];
+    return hydrateRecords(records, 'fahrzeugverwaltung');
+  }
+  static async countFahrzeugverwaltung(filter?: string, signal?: AbortSignal): Promise<number> {
+    const data = await callApi('GET', `/apps/${APP_IDS.FAHRZEUGVERWALTUNG}/aggregate_records${recordQueryString({ filter })}${filter ? '&' : '?'}value=count()`, undefined, { signal, silent: true });
+    return parseAggregateCount(data);
   }
   static async getFahrzeugverwaltungEntry(id: string): Promise<Fahrzeugverwaltung | undefined> {
     const data = await callApi('GET', `/apps/${APP_IDS.FAHRZEUGVERWALTUNG}/records/${id}`);
     const record = { record_id: data.id, ...data, createdat: data.created_at ?? '', updatedat: data.updated_at ?? null } as Fahrzeugverwaltung;
-    return enrichLookupFields([record], 'fahrzeugverwaltung')[0];
+    return hydrateRecords([record], 'fahrzeugverwaltung')[0];
   }
   static async createFahrzeugverwaltungEntry(fields: CreateFahrzeugverwaltung): Promise<MutationResult> {
     const data = await callApi('POST', `/apps/${APP_IDS.FAHRZEUGVERWALTUNG}/records`, { fields: cleanFieldsForApi(fields as any, 'fahrzeugverwaltung') });
@@ -602,7 +797,9 @@ export class LivingAppsService {
     return { ...data, record_id: data.id };
   }
   static async deleteFahrzeugverwaltungEntry(id: string) {
-    return callApi('DELETE', `/apps/${APP_IDS.FAHRZEUGVERWALTUNG}/records/${id}`);
+    const out = await callApi('DELETE', `/apps/${APP_IDS.FAHRZEUGVERWALTUNG}/records/${id}`);
+    void import('@/lib/publicDoors').then(m => m.deleteDoorsAfterDelete('fahrzeugverwaltung', id)).catch(() => {});
+    return out;
   }
 
   // --- AUFTRAGSVERWALTUNG ---
@@ -612,12 +809,24 @@ export class LivingAppsService {
       record_id: id, ...rec,
       createdat: rec.created_at ?? '', updatedat: rec.updated_at ?? null,
     })) as Auftragsverwaltung[];
-    return enrichLookupFields(records, 'auftragsverwaltung');
+    return hydrateRecords(records, 'auftragsverwaltung');
+  }
+  static async queryAuftragsverwaltung(q: RecordQuery = {}): Promise<Auftragsverwaltung[]> {
+    const data = await callApi('GET', `/apps/${APP_IDS.AUFTRAGSVERWALTUNG}/records${recordQueryString(q)}`, undefined, { signal: q.signal, silent: q.silent });
+    const records = Object.entries(data).map(([id, rec]: [string, any]) => ({
+      record_id: id, ...rec,
+      createdat: rec.created_at ?? '', updatedat: rec.updated_at ?? null,
+    })) as Auftragsverwaltung[];
+    return hydrateRecords(records, 'auftragsverwaltung');
+  }
+  static async countAuftragsverwaltung(filter?: string, signal?: AbortSignal): Promise<number> {
+    const data = await callApi('GET', `/apps/${APP_IDS.AUFTRAGSVERWALTUNG}/aggregate_records${recordQueryString({ filter })}${filter ? '&' : '?'}value=count()`, undefined, { signal, silent: true });
+    return parseAggregateCount(data);
   }
   static async getAuftragsverwaltungEntry(id: string): Promise<Auftragsverwaltung | undefined> {
     const data = await callApi('GET', `/apps/${APP_IDS.AUFTRAGSVERWALTUNG}/records/${id}`);
     const record = { record_id: data.id, ...data, createdat: data.created_at ?? '', updatedat: data.updated_at ?? null } as Auftragsverwaltung;
-    return enrichLookupFields([record], 'auftragsverwaltung')[0];
+    return hydrateRecords([record], 'auftragsverwaltung')[0];
   }
   static async createAuftragsverwaltungEntry(fields: CreateAuftragsverwaltung): Promise<MutationResult> {
     const data = await callApi('POST', `/apps/${APP_IDS.AUFTRAGSVERWALTUNG}/records`, { fields: cleanFieldsForApi(fields as any, 'auftragsverwaltung') });
@@ -628,7 +837,9 @@ export class LivingAppsService {
     return { ...data, record_id: data.id };
   }
   static async deleteAuftragsverwaltungEntry(id: string) {
-    return callApi('DELETE', `/apps/${APP_IDS.AUFTRAGSVERWALTUNG}/records/${id}`);
+    const out = await callApi('DELETE', `/apps/${APP_IDS.AUFTRAGSVERWALTUNG}/records/${id}`);
+    void import('@/lib/publicDoors').then(m => m.deleteDoorsAfterDelete('auftragsverwaltung', id)).catch(() => {});
+    return out;
   }
 
   // --- RECHNUNGSVERWALTUNG ---
@@ -638,12 +849,24 @@ export class LivingAppsService {
       record_id: id, ...rec,
       createdat: rec.created_at ?? '', updatedat: rec.updated_at ?? null,
     })) as Rechnungsverwaltung[];
-    return enrichLookupFields(records, 'rechnungsverwaltung');
+    return hydrateRecords(records, 'rechnungsverwaltung');
+  }
+  static async queryRechnungsverwaltung(q: RecordQuery = {}): Promise<Rechnungsverwaltung[]> {
+    const data = await callApi('GET', `/apps/${APP_IDS.RECHNUNGSVERWALTUNG}/records${recordQueryString(q)}`, undefined, { signal: q.signal, silent: q.silent });
+    const records = Object.entries(data).map(([id, rec]: [string, any]) => ({
+      record_id: id, ...rec,
+      createdat: rec.created_at ?? '', updatedat: rec.updated_at ?? null,
+    })) as Rechnungsverwaltung[];
+    return hydrateRecords(records, 'rechnungsverwaltung');
+  }
+  static async countRechnungsverwaltung(filter?: string, signal?: AbortSignal): Promise<number> {
+    const data = await callApi('GET', `/apps/${APP_IDS.RECHNUNGSVERWALTUNG}/aggregate_records${recordQueryString({ filter })}${filter ? '&' : '?'}value=count()`, undefined, { signal, silent: true });
+    return parseAggregateCount(data);
   }
   static async getRechnungsverwaltungEntry(id: string): Promise<Rechnungsverwaltung | undefined> {
     const data = await callApi('GET', `/apps/${APP_IDS.RECHNUNGSVERWALTUNG}/records/${id}`);
     const record = { record_id: data.id, ...data, createdat: data.created_at ?? '', updatedat: data.updated_at ?? null } as Rechnungsverwaltung;
-    return enrichLookupFields([record], 'rechnungsverwaltung')[0];
+    return hydrateRecords([record], 'rechnungsverwaltung')[0];
   }
   static async createRechnungsverwaltungEntry(fields: CreateRechnungsverwaltung): Promise<MutationResult> {
     const data = await callApi('POST', `/apps/${APP_IDS.RECHNUNGSVERWALTUNG}/records`, { fields: cleanFieldsForApi(fields as any, 'rechnungsverwaltung') });
@@ -654,7 +877,9 @@ export class LivingAppsService {
     return { ...data, record_id: data.id };
   }
   static async deleteRechnungsverwaltungEntry(id: string) {
-    return callApi('DELETE', `/apps/${APP_IDS.RECHNUNGSVERWALTUNG}/records/${id}`);
+    const out = await callApi('DELETE', `/apps/${APP_IDS.RECHNUNGSVERWALTUNG}/records/${id}`);
+    void import('@/lib/publicDoors').then(m => m.deleteDoorsAfterDelete('rechnungsverwaltung', id)).catch(() => {});
+    return out;
   }
 
 }
@@ -664,493 +889,155 @@ export class LivingAppsService {
 ```
 import '@/lib/sentry';
 import '@/lib/stale-bundle';
-import { lazy, Suspense } from 'react';
-import { HashRouter, Routes, Route } from 'react-router-dom';
-import { ActionsProvider } from '@/context/ActionsContext';
+import { Fragment, lazy, Suspense, useEffect, useState } from 'react';
+import { Navigate, Routes, Route, useLocation, useParams } from 'react-router-dom';
+import { locale, onLocaleChange, syncProfileLocale, t } from '@/i18n';
+// the app's router under its old name: the update flow's App.tsx merge knows the tag `HashRouter`
+import { HashRouter } from '@/components/AppRouter';
 import { ErrorBoundary } from '@/components/ErrorBoundary';
+import { EMBEDDED, routeHash } from '@/lib/host';
 import { ErrorBusProvider } from '@/components/ErrorBus';
-import { Layout } from '@/components/Layout';
-import DashboardOverview from '@/pages/DashboardOverview';
-import AdminPage from '@/pages/AdminPage';
-import PublicPagesAdmin from '@/pages/PublicPagesAdmin';
-import KundenverwaltungPage from '@/pages/KundenverwaltungPage';
-import KundenverwaltungDetailPage from '@/pages/KundenverwaltungDetailPage';
-import FahrzeugverwaltungPage from '@/pages/FahrzeugverwaltungPage';
-import FahrzeugverwaltungDetailPage from '@/pages/FahrzeugverwaltungDetailPage';
-import AuftragsverwaltungPage from '@/pages/AuftragsverwaltungPage';
-import AuftragsverwaltungDetailPage from '@/pages/AuftragsverwaltungDetailPage';
-import RechnungsverwaltungPage from '@/pages/RechnungsverwaltungPage';
-import RechnungsverwaltungDetailPage from '@/pages/RechnungsverwaltungDetailPage';
+import { IntentPolicyLoader } from '@/components/IntentPolicyLoader';
+import { FLOW_ENTITIES } from '@/config/plan';
+// Lazy: the dashboard's chrome and pages load only when a dashboard route is
+// opened. A visitor on #/public/:slug paid for all of it (header, drawer,
+// overview, admin pages — 1068 KB main chunk, 3,8 s on a slow phone; P-2,
+// 03.11.2026) although the public page needs none of it.
+const Layout = lazy(() => import('@/components/Layout').then(m => ({ default: m.Layout })));
+const DashboardOverview = lazy(() => import('@/pages/DashboardOverview'));
+const PublicPagesAdmin = lazy(() => import('@/pages/PublicPagesAdmin'));
+const PublicPageFields = lazy(() => import('@/pages/PublicPageFields'));
+const AppMap = lazy(() => import('@/pages/AppMap'));
+// Workbench sections (PLAN C2, O6): ReWe page widget + la-dock, the Klar elements come from the embeds.
+const ToolsPage = lazy(() => import('@/pages/WorkbenchPage').then(m => ({ default: m.ToolsPage })));
+const FilesPage = lazy(() => import('@/pages/WorkbenchPage').then(m => ({ default: m.FilesPage })));
+const PublicPagesPage = lazy(() => import('@/pages/WorkbenchPage').then(m => ({ default: m.PublicPagesPage })));
+const FlowsPage = lazy(() => import('@/pages/WorkbenchPage').then(m => ({ default: m.FlowsPage })));
 // <custom:imports>
+const IntentJahresinspektionPage = lazy(() => import('@/pages/intents/JahresinspektionPage'));
+const IntentRechnungPdfPage = lazy(() => import('@/pages/intents/RechnungPdfPage'));
 // </custom:imports>
 
 // Lazy: public pages live outside <Layout> and only load on /#/public/:slug —
 // dashboard users never pay for them, anonymous visitors skip the dashboard.
 const PublicPage = lazy(() => import('@/pages/public/PublicPage'));
 
+/** The old field page of a flow (`#/verwaltung/ablaeufe/<slug>/felder`) → the flow's detail, tab „Felder“. */
+function FlowFieldsRedirect() {
+  const { slug } = useParams();
+  return <Navigate to={`/ablaeufe/${encodeURIComponent(slug ?? '')}/felder`} replace />;
+}
+
+function RouteNotFound() {
+  const { pathname } = useLocation();
+  // a flow the plan has and this build did not ship (a button of the overview still points at it):
+  // say so instead of „Diese Seite gibt es nicht“ (C, 30.11.2026 — Werkstatt „Auftrag annehmen“)
+  const flowSlug = /^\/intents\/([a-z0-9-]+)\/?$/.exec(pathname)?.[1];
+  if (flowSlug && Object.prototype.hasOwnProperty.call(FLOW_ENTITIES, flowSlug)) {
+    return (
+      <div className="max-w-xl mx-auto mt-16 rounded-[27px] bg-card shadow-lg p-8 space-y-3" role="alert" data-flow-not-built={flowSlug}>
+        <h1 className="text-xl font-semibold tracking-tight">{t('nf_flow_title')}</h1>
+        <p className="text-sm text-muted-foreground">{t('nf_flow_message')}</p>
+        <a href="#/verwaltung/anwendung" className="inline-flex text-sm font-medium text-primary hover:underline">{t('nf_flow_link')}</a>
+      </div>
+    );
+  }
+  return (
+    <div className="max-w-xl mx-auto mt-16 rounded-[27px] bg-card shadow-lg p-8 space-y-3" role="alert">
+      <h1 className="text-xl font-semibold tracking-tight">{t('nf_title')}</h1>
+      <p className="text-sm text-muted-foreground break-all">{t('nf_message', { path: pathname })}</p>
+      <a href="#/" className="inline-flex text-sm font-medium text-primary hover:underline">{t('nf_back')}</a>
+    </div>
+  );
+}
+
+// Language switch = full remount below the router: every t()/label lookup
+// re-evaluates, the la-* widgets re-read <html lang>. Sits inside the router
+// so the current route survives (it re-reads the URL hash).
+function LocaleGate({ children }: { children: React.ReactNode }) {
+  // The i18n layer notifies for locale CHANGES and for catalog/overlay
+  // ARRIVALS (same locale, new data). `setCurrent(locale)` bailed out on
+  // the arrivals — when locales/pages.json lost the race against the first
+  // paint, the page stayed frozen in the build language until the next
+  // locale switch. A generation counter accepts every notification; the
+  // key must include it because `children` is the same element object on
+  // every gate render (React would bail out without the remount).
+  const [gen, setGen] = useState(0);
+  useEffect(() => onLocaleChange(() => setGen((g) => g + 1)), []);
+  // Adopt the LA profile language (SSOT) — but never on public routes,
+  // where the visitor's browser language governs (initPublicLocale).
+  useEffect(() => {
+    if (!routeHash().startsWith('#/public')) void syncProfileLocale();
+  }, []);
+  return <Fragment key={`${locale}:${gen}`}>{children}</Fragment>;
+}
+
+const APPGROUP_ID = '6a742784511a822987b44df9';
+
+// The assistant (chat + Werkzeuge + code viewer) is platform chrome:
+// <la-klar-assistant>, loaded via /actions-agent/embed/embed.js (appended
+// dynamically in index.html). Own shadow DOM, own styling. Mounted OUTSIDE
+// LocaleGate on purpose — its keyed remounts (locale switch, catalog
+// arrival) must not tear the element down mid-chat; the element follows
+// <html lang> itself. Hidden on anonymous public routes; its 401 guard is
+// the backstop, not the mechanism.
+function AssistantMount() {
+  const location = useLocation();
+  // the platform's app shell brings its own assistant
+  if (EMBEDDED || location.pathname.startsWith('/public')) return null;
+  return <la-klar-assistant appgroup-id={APPGROUP_ID} />;
+}
+
 export default function App() {
   return (
     <ErrorBoundary>
       <ErrorBusProvider>
         <HashRouter>
-          <ActionsProvider>
+            <AssistantMount />
+            <IntentPolicyLoader />
+            <LocaleGate>
             <Routes>
               <Route path="public/:slug" element={<Suspense fallback={null}><PublicPage /></Suspense>} />
-              <Route element={<Layout />}>
+              {/* Routes WITHOUT the dashboard chrome (a beamer view, a kiosk page, a print
+                  sheet): header, drawer and assistant stay away, the route still runs inside
+                  the app (locale, error boundary, Sentry). Wired by
+                  `node scripts/wire-intent.mjs --bare`, kept across updates (S-2). */}
+              {/* <custom:bare-routes> */}
+              {/* </custom:bare-routes> */}
+              <Route element={<Suspense fallback={null}><Layout /></Suspense>}>
                 <Route index element={<DashboardOverview />} />
-                <Route path="kundenverwaltung" element={<KundenverwaltungPage />} />
-                <Route path="kundenverwaltung/:id" element={<KundenverwaltungDetailPage />} />
-                <Route path="fahrzeugverwaltung" element={<FahrzeugverwaltungPage />} />
-                <Route path="fahrzeugverwaltung/:id" element={<FahrzeugverwaltungDetailPage />} />
-                <Route path="auftragsverwaltung" element={<AuftragsverwaltungPage />} />
-                <Route path="auftragsverwaltung/:id" element={<AuftragsverwaltungDetailPage />} />
-                <Route path="rechnungsverwaltung" element={<RechnungsverwaltungPage />} />
-                <Route path="rechnungsverwaltung/:id" element={<RechnungsverwaltungDetailPage />} />
-                <Route path="admin" element={<AdminPage />} />
+                {/* „Abläufe verwalten“ is the workbench page „Abläufe“ now; old links land there */}
+                <Route path="verwaltung/ablaeufe" element={<Navigate to="/ablaeufe" replace />} />
+                <Route path="verwaltung/anwendung" element={<AppMap />} />
+                <Route path="verwaltung/ablaeufe/:slug/felder" element={<FlowFieldsRedirect />} />
                 <Route path="verwaltung/oeffentliche-seiten" element={<PublicPagesAdmin />} />
+                <Route path="verwaltung/oeffentliche-seiten/:slug/felder" element={<PublicPageFields />} />
+                <Route path="werkzeuge" element={<ToolsPage />} />
+                <Route path="werkzeuge/:appId/:identifier" element={<ToolsPage />} />
+                <Route path="werkzeuge/:appId/:identifier/:tab" element={<ToolsPage />} />
+                <Route path="dateien" element={<FilesPage />} />
+                <Route path="dateien/:appId/:identifier" element={<FilesPage />} />
+                {/* the list page only led to the admin page; old links land there */}
+                <Route path="oeffentliche-seiten" element={<PublicPagesPage />} />
+                <Route path="oeffentliche-seiten/:appId/:slug" element={<PublicPagesPage />} />
+                <Route path="oeffentliche-seiten/:appId/:slug/:tab" element={<PublicPagesPage />} />
+                <Route path="ablaeufe" element={<FlowsPage />} />
+                <Route path="ablaeufe/:slug" element={<FlowsPage />} />
+                <Route path="ablaeufe/:slug/:tab" element={<FlowsPage />} />
                 {/* <custom:routes> */}
+                <Route path="intents/jahresinspektion" element={<Suspense fallback={null}><IntentJahresinspektionPage /></Suspense>} />
+                <Route path="intents/rechnung-pdf" element={<Suspense fallback={null}><IntentRechnungPdfPage /></Suspense>} />
                 {/* </custom:routes> */}
+                {/* An unknown hash (a bookmark from before a rebuild renamed the
+                    flows, a mistyped link) must not be a blank page. */}
+                <Route path="*" element={<RouteNotFound />} />
               </Route>
             </Routes>
-          </ActionsProvider>
+            </LocaleGate>
         </HashRouter>
       </ErrorBusProvider>
     </ErrorBoundary>
   );
 }
 
-```
-
-## src/components/Layout.tsx
-```
-import { Outlet, useLocation, useNavigate } from 'react-router-dom';
-import { IconAlertCircle } from '@tabler/icons-react';
-import { useState, useEffect, useRef } from 'react';
-import ChatWidget from '@/components/ChatWidget';
-import { ActionCodeDrawer } from '@/components/ActionCodeDrawer';
-import { ActionInputDialog } from '@/components/ActionInputDialog';
-import { ActionsSidebar } from '@/components/ActionsSidebar';
-import { IntentsNav } from '@/components/IntentsNav';
-import { PublicPagesNav } from '@/components/PublicPagesNav';
-import { useActions } from '@/context/ActionsContext';
-import { Button } from '@/components/ui/button';
-import { VersionCheck } from '@/components/VersionCheck';
-
-const APP_TITLE = 'Werkstatt-Manager';
-const APP_ID = '6a74271e62989e799a49b8af';
-const APPGROUP_ID = '6a742784511a822987b44df9';
-
-const IS_EMBED = new URLSearchParams(window.location.search).has('embed') || window.navigator.userAgent.startsWith('LivingAppsMobile');
-
-// Die la-Widgets lesen ihre UI-Sprache aus <html lang>; die statische
-// index.html steht auf "en" — die App-Sprache kennt nur der Generator.
-// Modul-Top-Level, damit es vor dem ersten Widget-Render gesetzt ist.
-document.documentElement.lang = 'de';
-
-export function Layout() {
-  const navigate = useNavigate();
-  const location = useLocation();
-  const { inputFormAction, inputFormOptions, submitActionInputs, cancelInputForm } = useActions();
-  const [authError, setAuthError] = useState(false);
-  const drawerRef = useRef<HTMLElement>(null);
-  const dashboardLinkRef = useRef<HTMLElement>(null);
-  useEffect(() => { document.title = APP_TITLE; }, []);
-  useEffect(() => {
-    const handler = () => setAuthError(true);
-    window.addEventListener('auth-error', handler);
-    return () => window.removeEventListener('auth-error', handler);
-  }, []);
-
-  // Mobil startet der Drawer eingeklappt. Das collapsed-Attribut wird
-  // imperativ gesetzt (nicht als JSX-Prop), weil die Header-Bar es beim
-  // Toggle selbst setzt/entfernt — React darf es nicht zurückerobern.
-  useEffect(() => {
-    if (drawerRef.current && window.matchMedia('(max-width: 767.98px)').matches) {
-      drawerRef.current.setAttribute('collapsed', '');
-    }
-  }, []);
-
-  // Der Dashboard-Eintrag zeigt per App-Parameter auf genau diese Seite —
-  // statt sie neu zu laden (leave-page + location.assign), fangen wir das
-  // cancelbare Event ab und wechseln SPA-intern auf die Übersicht.
-  useEffect(() => {
-    const el = dashboardLinkRef.current;
-    if (!el) return;
-    const handler = (e: Event) => {
-      e.preventDefault();
-      navigate('/');
-      if (window.matchMedia('(max-width: 767.98px)').matches) {
-        el.closest('la-drawer')?.setAttribute('collapsed', '');
-      }
-    };
-    el.addEventListener('dashboard-link:action-request', handler);
-    return () => el.removeEventListener('dashboard-link:action-request', handler);
-  }, [navigate]);
-
-  // Aktiv-Zustand des Dashboard-Eintrags: la-dashboard-link-widget kennt
-  // (anders als la-app-group-nav-widget) kein here-Flag — Widget-Lücke.
-  // Wir spiegeln die here-Optik der Nachbarliste über ein zustandsabhängiges
-  // Stylesheet im offenen Shadow DOM. Interval-Fallback, weil der Loader
-  // asynchron lädt und das Shadow Root beim ersten Render fehlen kann.
-  const onDashboard = location.pathname === '/';
-  useEffect(() => {
-    const apply = () => {
-      const sr = dashboardLinkRef.current?.shadowRoot;
-      if (!sr) return false;
-      let style = sr.querySelector('style[data-here]');
-      if (!style) {
-        style = document.createElement('style');
-        style.setAttribute('data-here', '');
-        sr.appendChild(style);
-      }
-      // #d24601 = text-action-orange-dark der Widget-Library (here-Optik)
-      style.textContent = onDashboard
-        ? 'a { color: #d24601 !important; font-weight: 500; cursor: default; }'
-        : '';
-      return true;
-    };
-    if (apply()) return;
-    const timer = window.setInterval(() => { if (apply()) window.clearInterval(timer); }, 250);
-    return () => window.clearInterval(timer);
-  }, [onDashboard]);
-
-  return (
-    // Der body ist das App-Frame-Grid (Vorgabe Widget-Team, s. index.css):
-    // top/left/center-Areas. #root und dieser Wrapper sind display:contents,
-    // damit Header, Drawer und Content direkte Grid-Items werden. Die
-    // Area-Zuordnung von Header/Drawer liegt in index.css.
-    <div className="contents">
-      {!IS_EMBED && (
-        <la-header-bar-widget title={APP_TITLE} app-id={APP_ID}>
-          {/* app-id auch am Menü selbst: erst mit eigenem App-Kontext zeigt
-              es die Einstellungs-Sektion (Benutzerverwaltung, Datenansicht,
-              Klar KI, App kopieren, Anleitung, Struktur). */}
-          <la-apps-menu-widget slot="widgets" app-id={APP_ID} />
-          <la-profile-menu-widget slot="widgets" />
-        </la-header-bar-widget>
-      )}
-
-      {/* Overlay-Widgets, die Header (Contact) und Profil-Menü (Profil
-          bearbeiten / Sicherheit) per document.querySelector suchen und über
-          das open-Attribut öffnen — ohne diese Elemente verpuffen die Klicks
-          stumm. Bewusst NICHT in den Header geslottet: als Geschwister bleiben
-          ihre Modals außerhalb des Header-Stacking-Contexts (z-Leiste). */}
-      {!IS_EMBED && (
-        <>
-          <la-feedback-form-widget />
-          <la-user-profile-widget />
-          <la-security-widget />
-          {/* „Aktuelle App kopieren" im Apps-Menü sucht dieses Overlay per
-              querySelector; la-gua-widget (Benutzerverwaltung) erzeugt das
-              Menü dagegen selbst. */}
-          <la-app-group-copy-widget data-grp-id={APPGROUP_ID} />
-        </>
-      )}
-
-      {/* Drawer = Grid-Area "left" (Zuordnung in index.css): In-Flow-Spalte,
-          die den Content selbst verdrängt; eingeklappt ein schmaler Streifen
-          mit Hover-Peek. Mobil ein Fixed-Overlay (verlässt das Grid). */}
-      {!IS_EMBED && (
-        <la-drawer ref={drawerRef}>
-          {/* Darstellung-Umschalter — identisch zur Datenverwaltung: der
-              Dashboard-Eintrag (la-dashboard-link-widget) und die App-Liste
-              der Gruppe (la-app-group-nav-widget → /gateway-Listenseiten). */}
-          <la-nav-section type="secondary" label="Darstellung">
-            <la-dashboard-link-widget ref={dashboardLinkRef} app-id={APP_ID} />
-            {/* dense = kleinere Unterpunkt-Schrift (setzt --la-nav-text-size
-                im Sektions-Shadow) — exakt wie die Datenverwaltung im Gateway. */}
-            <la-nav-section type="primary" label="Datenverwaltung" icon="IconMenu2" dense="">
-              <la-app-group-nav-widget group-id={APPGROUP_ID} />
-            </la-nav-section>
-          </la-nav-section>
-
-          {/* Aktionen-Sektion (Figma-Muster): alles, was man TUN kann —
-              Abläufe und Öffentliche Seiten als aufklappbare Gruppen
-              (starten zu), Werkzeuge als schlichter Eintrag (öffnet den
-              ActionsDrawer), dann die Version als Meta-Zeile. Klar Lab und
-              die Entwickler/Beta-Toggles stecken im Versions-Panel. */}
-          <la-nav-section type="secondary" label="Aktionen">
-            <IntentsNav />
-            <ActionsSidebar />
-            <PublicPagesNav />
-            <div className="pt-2">
-              <VersionCheck />
-            </div>
-          </la-nav-section>
-
-          {/* Sticky Footer = dünne Meta-Zeile (Figma-Muster). Relative
-              Pfade, damit die Plattform-Seiten auf jedem Host stimmen. */}
-          <div slot="footer" className="flex flex-wrap gap-x-4 gap-y-1 border-t border-sidebar-border py-3 text-sm font-medium text-muted-foreground">
-            <a href="/impressum.htm" className="hover:text-foreground transition-colors">Impressum</a>
-            <a href="/datenschutz.htm" className="hover:text-foreground transition-colors">Datenschutz</a>
-            <a href="/apps.htm" className="hover:text-foreground transition-colors">LivingApps</a>
-          </div>
-        </la-drawer>
-      )}
-
-      <div className="[grid-area:center] min-w-0">
-        <main className={`max-w-screen-2xl ${IS_EMBED ? "p-2 lg:p-4" : "p-6 lg:p-8"}`}>
-          {authError ? (
-            <div className="flex flex-col items-center justify-center py-24 gap-4">
-              <div className="w-12 h-12 rounded-2xl bg-destructive/10 flex items-center justify-center">
-                <IconAlertCircle size={22} className="text-destructive" />
-              </div>
-              <div className="text-center">
-                <h3 className="font-semibold text-foreground mb-1">Du bist nicht angemeldet.</h3>
-              </div>
-              <Button variant="outline" size="sm" onClick={() => {
-                window.location.href = `${window.location.origin}/login.htm?cugCoUrl=${encodeURIComponent(window.location.href)}`;
-              }}>Anmelden</Button>
-            </div>
-          ) : (
-            <Outlet />
-          )}
-        </main>
-      </div>
-
-      <ChatWidget />
-      <ActionCodeDrawer />
-
-      {inputFormAction && inputFormAction.metadata?.input_schema && (
-        <ActionInputDialog
-          action={inputFormAction}
-          schema={inputFormAction.metadata.input_schema}
-          options={inputFormOptions}
-          onSubmit={(inputs, files) => submitActionInputs(inputFormAction, inputs, files)}
-          onCancel={cancelInputForm}
-        />
-      )}
-    </div>
-  );
-}
-
-```
-
-## src/hooks/useDashboardData.ts
-```
-import { useState, useEffect, useMemo, useCallback } from 'react';
-import type { Kundenverwaltung, Fahrzeugverwaltung, Auftragsverwaltung, Rechnungsverwaltung } from '@/types/app';
-import { LivingAppsService } from '@/services/livingAppsService';
-
-/** Dashboard data + the OPTIMISTIC-WRITE API.
- *
- *  The per-entity setters (`set<Entity>`) are exported for exactly one job:
- *  optimistic updates on drag writes (onEventDrop / onEventResize /
- *  onCardMove). Call the setter FIRST — the bar/card lands instantly — then
- *  fire the PATCH in the background and call `fetchAll()` ONLY in the catch.
- *  Never await the PATCH before updating state (the UI freezes for the full
- *  round-trip on every drag) and never refetch after a successful write.
- *  There is no other mechanism (no `__optimistic`, no `mutate`).
- */
-export function useDashboardData() {
-  const [kundenverwaltung, setKundenverwaltung] = useState<Kundenverwaltung[]>([]);
-  const [fahrzeugverwaltung, setFahrzeugverwaltung] = useState<Fahrzeugverwaltung[]>([]);
-  const [auftragsverwaltung, setAuftragsverwaltung] = useState<Auftragsverwaltung[]>([]);
-  const [rechnungsverwaltung, setRechnungsverwaltung] = useState<Rechnungsverwaltung[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<Error | null>(null);
-
-  const fetchAll = useCallback(async () => {
-    setError(null);
-    try {
-      const [kundenverwaltungData, fahrzeugverwaltungData, auftragsverwaltungData, rechnungsverwaltungData] = await Promise.all([
-        LivingAppsService.getKundenverwaltung(),
-        LivingAppsService.getFahrzeugverwaltung(),
-        LivingAppsService.getAuftragsverwaltung(),
-        LivingAppsService.getRechnungsverwaltung(),
-      ]);
-      setKundenverwaltung(kundenverwaltungData);
-      setFahrzeugverwaltung(fahrzeugverwaltungData);
-      setAuftragsverwaltung(auftragsverwaltungData);
-      setRechnungsverwaltung(rechnungsverwaltungData);
-    } catch (err) {
-      setError(err instanceof Error ? err : new Error('Fehler beim Laden der Daten'));
-    } finally {
-      setLoading(false);
-    }
-  }, []);
-
-  useEffect(() => { fetchAll(); }, [fetchAll]);
-
-  // Silent background refresh (no loading state change → no flicker)
-  useEffect(() => {
-    async function silentRefresh() {
-      try {
-        const [kundenverwaltungData, fahrzeugverwaltungData, auftragsverwaltungData, rechnungsverwaltungData] = await Promise.all([
-          LivingAppsService.getKundenverwaltung(),
-          LivingAppsService.getFahrzeugverwaltung(),
-          LivingAppsService.getAuftragsverwaltung(),
-          LivingAppsService.getRechnungsverwaltung(),
-        ]);
-        setKundenverwaltung(kundenverwaltungData);
-        setFahrzeugverwaltung(fahrzeugverwaltungData);
-        setAuftragsverwaltung(auftragsverwaltungData);
-        setRechnungsverwaltung(rechnungsverwaltungData);
-      } catch {
-        // silently ignore — stale data is better than no data
-      }
-    }
-    function handleRefresh() { void silentRefresh(); }
-    window.addEventListener('dashboard-refresh', handleRefresh);
-    return () => window.removeEventListener('dashboard-refresh', handleRefresh);
-  }, []);
-
-  const kundenverwaltungMap = useMemo(() => {
-    const m = new Map<string, Kundenverwaltung>();
-    kundenverwaltung.forEach(r => m.set(r.record_id, r));
-    return m;
-  }, [kundenverwaltung]);
-
-  const fahrzeugverwaltungMap = useMemo(() => {
-    const m = new Map<string, Fahrzeugverwaltung>();
-    fahrzeugverwaltung.forEach(r => m.set(r.record_id, r));
-    return m;
-  }, [fahrzeugverwaltung]);
-
-  const auftragsverwaltungMap = useMemo(() => {
-    const m = new Map<string, Auftragsverwaltung>();
-    auftragsverwaltung.forEach(r => m.set(r.record_id, r));
-    return m;
-  }, [auftragsverwaltung]);
-
-  return { kundenverwaltung, setKundenverwaltung, fahrzeugverwaltung, setFahrzeugverwaltung, auftragsverwaltung, setAuftragsverwaltung, rechnungsverwaltung, setRechnungsverwaltung, loading, error, fetchAll, kundenverwaltungMap, fahrzeugverwaltungMap, auftragsverwaltungMap };
-}
-```
-
-## src/types/enriched.ts
-```
-import type { Auftragsverwaltung, Fahrzeugverwaltung, Rechnungsverwaltung } from './app';
-
-export type EnrichedFahrzeugverwaltung = Fahrzeugverwaltung & {
-  kundeName: string;
-};
-
-export type EnrichedAuftragsverwaltung = Auftragsverwaltung & {
-  fahrzeugName: string;
-  kundeName: string;
-};
-
-export type EnrichedRechnungsverwaltung = Rechnungsverwaltung & {
-  kundeName: string;
-  auftragName: string;
-};
-
-```
-
-## src/lib/enrich.ts
-```
-import type { EnrichedAuftragsverwaltung, EnrichedFahrzeugverwaltung, EnrichedRechnungsverwaltung } from '@/types/enriched';
-import type { Auftragsverwaltung, Fahrzeugverwaltung, Kundenverwaltung, Rechnungsverwaltung } from '@/types/app';
-import { extractRecordId } from '@/services/livingAppsService';
-
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-function resolveDisplay(url: unknown, map: Map<string, any>, ...fields: string[]): string {
-  if (!url) return '';
-  const id = extractRecordId(url);
-  if (!id) return '';
-  const r = map.get(id);
-  if (!r) return '';
-  return fields.map(f => String(r.fields[f] ?? '')).join(' ').trim();
-}
-
-interface FahrzeugverwaltungMaps {
-  kundenverwaltungMap: Map<string, Kundenverwaltung>;
-}
-
-export function enrichFahrzeugverwaltung(
-  fahrzeugverwaltung: Fahrzeugverwaltung[],
-  maps: FahrzeugverwaltungMaps
-): EnrichedFahrzeugverwaltung[] {
-  return fahrzeugverwaltung.map(r => ({
-    ...r,
-    kundeName: resolveDisplay(r.fields.kunde, maps.kundenverwaltungMap, 'vorname', 'nachname'),
-  }));
-}
-
-interface AuftragsverwaltungMaps {
-  fahrzeugverwaltungMap: Map<string, Fahrzeugverwaltung>;
-  kundenverwaltungMap: Map<string, Kundenverwaltung>;
-}
-
-export function enrichAuftragsverwaltung(
-  auftragsverwaltung: Auftragsverwaltung[],
-  maps: AuftragsverwaltungMaps
-): EnrichedAuftragsverwaltung[] {
-  return auftragsverwaltung.map(r => ({
-    ...r,
-    fahrzeugName: resolveDisplay(r.fields.fahrzeug, maps.fahrzeugverwaltungMap, 'kennzeichen'),
-    kundeName: resolveDisplay(r.fields.kunde, maps.kundenverwaltungMap, 'vorname', 'nachname'),
-  }));
-}
-
-interface RechnungsverwaltungMaps {
-  kundenverwaltungMap: Map<string, Kundenverwaltung>;
-  auftragsverwaltungMap: Map<string, Auftragsverwaltung>;
-}
-
-export function enrichRechnungsverwaltung(
-  rechnungsverwaltung: Rechnungsverwaltung[],
-  maps: RechnungsverwaltungMaps
-): EnrichedRechnungsverwaltung[] {
-  return rechnungsverwaltung.map(r => ({
-    ...r,
-    kundeName: resolveDisplay(r.fields.kunde, maps.kundenverwaltungMap, 'vorname', 'nachname'),
-    auftragName: resolveDisplay(r.fields.auftrag, maps.auftragsverwaltungMap, 'auftragsnummer'),
-  }));
-}
-
-```
-
-## src/lib/formatters.ts
-```
-import { format, parseISO } from 'date-fns';
-import { de } from 'date-fns/locale';
-
-export function formatDate(s: string | undefined) {
-  if (!s) return '—';
-  try { return format(parseISO(s), 'dd.MM.yyyy', { locale: de }); } catch { return s; }
-}
-
-export function formatDateTime(s: string | undefined) {
-  if (!s) return '—';
-  try { return format(parseISO(s), 'dd.MM.yyyy, HH:mm', { locale: de }); } catch { return s; }
-}
-
-export function formatCurrency(v: number | undefined) {
-  if (v == null) return '—';
-  return new Intl.NumberFormat('de-DE', { style: 'currency', currency: 'EUR' }).format(v);
-}
-
-/** Extract display label from lookup/select or lookup/radio API response */
-export function displayLookup(val: unknown, options?: {key: string, label: string}[]): string {
-  if (val == null) return '—';
-  if (typeof val === 'object' && val !== null && 'label' in val) return String((val as Record<string, unknown>).label);
-  if (options && typeof val === 'string') { const m = options.find(o => o.key === val); if (m) return m.label; }
-  return String(val);
-}
-
-/** Extract labels from multiplelookup/checkbox API response */
-export function displayMultiLookup(val: unknown, options?: {key: string, label: string}[]): string {
-  if (val == null) return '—';
-  if (Array.isArray(val)) return val.map(v => {
-    if (typeof v === 'object' && v !== null && 'label' in v) return String((v as Record<string, unknown>).label);
-    if (options && typeof v === 'string') { const m = options.find(o => o.key === v); if (m) return m.label; }
-    return String(v);
-  }).join(', ') || '—';
-  return displayLookup(val, options);
-}
-
-/** Extract key from lookup value (handles both {key,label} objects and plain strings) */
-export function lookupKey(val: unknown): string | undefined {
-  if (val == null) return undefined;
-  if (typeof val === 'object' && val !== null && 'key' in val) return String((val as Record<string, unknown>).key);
-  if (typeof val === 'string') return val;
-  return undefined;
-}
-
-/** Extract keys from multiplelookup value */
-export function lookupKeys(val: unknown): string[] {
-  if (!Array.isArray(val)) return [];
-  return val.map(v => typeof v === 'object' && v !== null && 'key' in v ? String((v as Record<string, unknown>).key) : String(v));
-}
 ```

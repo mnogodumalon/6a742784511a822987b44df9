@@ -15,7 +15,7 @@
  *  ✓ useState<AuftragsverwaltungDialogDefaults | undefined>(undefined)
  */
 import { useState, useEffect, useMemo, useRef, useCallback } from 'react';
-import type { Auftragsverwaltung, Fahrzeugverwaltung, Kundenverwaltung, LookupValue } from '@/types/app';
+import type { Auftragsverwaltung, Fahrzeugverwaltung, Kundenverwaltung, LookupValue, CreateAuftragsverwaltung } from '@/types/app';
 import { APP_IDS, LOOKUP_OPTIONS } from '@/types/app';
 import { extractRecordId, createRecordUrl, cleanFieldsForApi, getUserProfile, LivingAppsService } from '@/services/livingAppsService';
 import {
@@ -26,9 +26,12 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import type { ComputedContext } from '@/config/form-enhancements/types';
-import { applyFieldOrder, flattenFieldOrder, applyDefaults, evalComputed, numberInputProps, clampNumberValue, classifyComputed, extractApplookupRefs, mergeApplookupRefs, resolveApplookupRef } from '@/config/form-enhancements/types';
+import { applyFieldOrder, flattenFieldOrder, applyDefaults, evalComputed, numberInputProps, clampNumberValue, classifyComputed, extractApplookupRefs, mergeApplookupRefs, resolveApplookupRef, dialogLabel, dropHidden } from '@/config/form-enhancements/types';
 import { formEnhancements, computedDeps, computedApplookupRefs } from '@/config/form-enhancements/Auftragsverwaltung';
 import { AttachmentsSection } from '@/components/AttachmentsSection';
+import { requiredMessage } from '@/lib/journey/messages';
+import { displayNameOf } from '@/lib/journey/rules';
+import { t, appLabel, fieldLabel, lookupLabel, localeTag, CURRENCY } from '@/i18n';
 import { Textarea } from '@/components/ui/textarea';
 import {
   Select, SelectContent, SelectItem,
@@ -145,6 +148,9 @@ export function AuftragsverwaltungDialog({ open, onClose, onSubmit, defaultValue
     setCreateKundenverwaltungInitial(q);
     setCreateKundenverwaltungOpen(true);
   }
+  // Fields the plan assigns to a tool (empty without a plan).
+  const SYSTEM_ASSIGNED: string[] = [];
+  const PLAN_CREATE_PRESETS: Partial<CreateAuftragsverwaltung> = {};
   const [showErrors, setShowErrors] = useState(false);
   const REQUIRED_FIELDS = ['auftragsnummer', 'auftragstyp', 'arbeitsbeschreibung', 'status', 'fahrzeug', 'kunde'] as const;
   const missingRequired = REQUIRED_FIELDS.filter(k => {
@@ -202,7 +208,7 @@ export function AuftragsverwaltungDialog({ open, onClose, onSubmit, defaultValue
 
   useEffect(() => {
     if (open) {
-      setFields(applyDefaults(normalizedDefaults ?? {}, formEnhancements.defaults) as Partial<Auftragsverwaltung['fields']>);
+      setFields(applyDefaults({ ...(recordId ? {} : normalizeDefaults(PLAN_CREATE_PRESETS)), ...(normalizedDefaults ?? {}) }, formEnhancements.defaults) as Partial<Auftragsverwaltung['fields']>);
       setPreview(null);
       setScanSuccess(false);
       setAiText('');
@@ -259,7 +265,7 @@ export function AuftragsverwaltungDialog({ open, onClose, onSubmit, defaultValue
       await onSubmit(clean as Auftragsverwaltung['fields']);
       onClose();
     } catch (err) {
-      setSubmitError(err instanceof Error && err.message ? err.message : 'Speichern fehlgeschlagen.');
+      setSubmitError(err instanceof Error && err.message ? err.message : t('submit_error'));
     } finally {
       setSaving(false);
     }
@@ -337,7 +343,7 @@ export function AuftragsverwaltungDialog({ open, onClose, onSubmit, defaultValue
       setScanSuccess(true);
       setTimeout(() => setScanSuccess(false), 3000);
     } catch (err) {
-      console.error('Scan fehlgeschlagen:', err);
+      console.error(`${t('scan_error')}:`, err);
       alert(err instanceof Error ? err.message : String(err));
     } finally {
       setScanning(false);
@@ -372,68 +378,74 @@ export function AuftragsverwaltungDialog({ open, onClose, onSubmit, defaultValue
     }
   }, []);
 
-  const DIALOG_INTENT = defaultValues ? 'Auftragsverwaltung bearbeiten' : 'Auftragsverwaltung hinzufügen';
+  // EDIT is a record, not a prefill: openCreate(defaults) used to read „bearbeiten“
+  // (acceptance 4, L-42) because the title keyed on defaultValues
+  const DIALOG_INTENT = recordId
+    ? (formEnhancements.title?.edit ?? t('edit_entity', { entity: appLabel('auftragsverwaltung') }))
+    : (formEnhancements.title?.create ?? t('new_entity', { entity: appLabel('auftragsverwaltung') }));
+  // the dialog's word for a field — the config may rename it (S-3)
+  const labelFor = (k: string) => dialogLabel(formEnhancements, k, fieldLabel('auftragsverwaltung', k));
 
   const fieldBlocks: Record<string, React.ReactNode> = {
     'auftragsnummer': (
       <div key="auftragsnummer" className="space-y-1.5">
-        <Label htmlFor="auftragsnummer">Auftragsnummer <span className="text-destructive" aria-hidden="true">*</span></Label>
+        <Label htmlFor="auftragsnummer">{labelFor('auftragsnummer')} <span className="text-destructive" aria-hidden="true">*</span></Label>
         <Input
           id="auftragsnummer"
-          placeholder="z. B. AU-2026-001"
+          placeholder=""
           value={fields.auftragsnummer ?? ''}
           onChange={e => setFields(f => ({ ...f, auftragsnummer: e.target.value }))}
           required
         />
         {showErrors && !fields.auftragsnummer && (
-          <p className="text-xs text-destructive mt-1">Pflichtfeld</p>
+          <p className="text-xs text-destructive mt-1" role="alert">{requiredMessage('auftragsverwaltung', 'auftragsnummer')}</p>
         )}
       </div>
     ),
     'auftragstyp': (
       <div key="auftragstyp" className="space-y-1.5">
-        <Label htmlFor="auftragstyp">Auftragstyp <span className="text-destructive" aria-hidden="true">*</span></Label>
+        <Label htmlFor="auftragstyp">{labelFor('auftragstyp')} <span className="text-destructive" aria-hidden="true">*</span></Label>
         <Select
           value={lookupKey(fields.auftragstyp) ?? ''}
           onValueChange={v => setFields(f => ({ ...f, auftragstyp: v === 'none' ? undefined : v as any }))}
         >
-          <SelectTrigger id="auftragstyp" className="max-sm:h-11"><SelectValue placeholder="Art auswählen" /></SelectTrigger>
+          <SelectTrigger id="auftragstyp" className="max-sm:h-11"><SelectValue placeholder="" /></SelectTrigger>
           <SelectContent>
             <SelectItem value="none">—</SelectItem>
-            <SelectItem value="jahresinspektion">Jahresinspektion</SelectItem>
-            <SelectItem value="reparatur">Reparatur</SelectItem>
-            <SelectItem value="reifenwechsel">Reifenwechsel</SelectItem>
-            <SelectItem value="hu_au">HU/AU-Vorbereitung</SelectItem>
-            <SelectItem value="oelwechsel">Ölwechsel</SelectItem>
-            <SelectItem value="sonstiges">Sonstiges</SelectItem>
+            <SelectItem value="jahresinspektion">{lookupLabel('auftragsverwaltung', 'auftragstyp', 'jahresinspektion') ?? 'Jahresinspektion'}</SelectItem>
+            <SelectItem value="reparatur">{lookupLabel('auftragsverwaltung', 'auftragstyp', 'reparatur') ?? 'Reparatur'}</SelectItem>
+            <SelectItem value="reifenwechsel">{lookupLabel('auftragsverwaltung', 'auftragstyp', 'reifenwechsel') ?? 'Reifenwechsel'}</SelectItem>
+            <SelectItem value="hu_au">{lookupLabel('auftragsverwaltung', 'auftragstyp', 'hu_au') ?? 'HU/AU-Vorbereitung'}</SelectItem>
+            <SelectItem value="oelwechsel">{lookupLabel('auftragsverwaltung', 'auftragstyp', 'oelwechsel') ?? 'Ölwechsel'}</SelectItem>
+            <SelectItem value="sonstiges">{lookupLabel('auftragsverwaltung', 'auftragstyp', 'sonstiges') ?? 'Sonstiges'}</SelectItem>
           </SelectContent>
         </Select>
         {showErrors && !fields.auftragstyp && (
-          <p className="text-xs text-destructive mt-1">Pflichtfeld</p>
+          <p className="text-xs text-destructive mt-1" role="alert">{requiredMessage('auftragsverwaltung', 'auftragstyp')}</p>
         )}
       </div>
     ),
     'arbeitsbeschreibung': (
       <div key="arbeitsbeschreibung" className="space-y-1.5">
-        <Label htmlFor="arbeitsbeschreibung">Arbeitsbeschreibung <span className="text-destructive" aria-hidden="true">*</span></Label>
+        <Label htmlFor="arbeitsbeschreibung">{labelFor('arbeitsbeschreibung')} <span className="text-destructive" aria-hidden="true">*</span></Label>
         <Textarea
           id="arbeitsbeschreibung"
-          placeholder="Was ist zu tun? Umfang, Besonderheiten, Material..."
+          placeholder=""
           value={fields.arbeitsbeschreibung ?? ''}
           onChange={e => setFields(f => ({ ...f, arbeitsbeschreibung: e.target.value }))}
           rows={3}
         />
         {showErrors && !fields.arbeitsbeschreibung && (
-          <p className="text-xs text-destructive mt-1">Pflichtfeld</p>
+          <p className="text-xs text-destructive mt-1" role="alert">{requiredMessage('auftragsverwaltung', 'arbeitsbeschreibung')}</p>
         )}
       </div>
     ),
     'wunschtermin': (
       <div key="wunschtermin" className="space-y-1.5">
-        <Label htmlFor="wunschtermin">Wunschtermin</Label>
+        <Label htmlFor="wunschtermin">{labelFor('wunschtermin')}</Label>
         <DatePicker
           id="wunschtermin"
-          placeholder="Wann soll es gemacht werden?"
+          placeholder=""
           mode="datetime"
           value={fields.wunschtermin ?? null}
           onChange={v => setFields(f => ({ ...f, wunschtermin: v ?? undefined }))}
@@ -442,7 +454,7 @@ export function AuftragsverwaltungDialog({ open, onClose, onSubmit, defaultValue
     ),
     'status': (
       <div key="status" className="space-y-1.5">
-        <Label htmlFor="status">Status <span className="text-destructive" aria-hidden="true">*</span></Label>
+        <Label htmlFor="status">{labelFor('status')} <span className="text-destructive" aria-hidden="true">*</span></Label>
         <div role="radiogroup" className="flex flex-wrap gap-1.5">
           <button
             type="button"
@@ -455,7 +467,7 @@ export function AuftragsverwaltungDialog({ open, onClose, onSubmit, defaultValue
                 : 'bg-background text-foreground border-input hover:bg-accent'
             }`}
           >
-            Offen
+            {lookupLabel('auftragsverwaltung', 'status', 'offen') ?? 'Offen'}
           </button>
           <button
             type="button"
@@ -468,7 +480,7 @@ export function AuftragsverwaltungDialog({ open, onClose, onSubmit, defaultValue
                 : 'bg-background text-foreground border-input hover:bg-accent'
             }`}
           >
-            In Bearbeitung
+            {lookupLabel('auftragsverwaltung', 'status', 'in_bearbeitung') ?? 'In Bearbeitung'}
           </button>
           <button
             type="button"
@@ -481,7 +493,7 @@ export function AuftragsverwaltungDialog({ open, onClose, onSubmit, defaultValue
                 : 'bg-background text-foreground border-input hover:bg-accent'
             }`}
           >
-            Abgeschlossen
+            {lookupLabel('auftragsverwaltung', 'status', 'abgeschlossen') ?? 'Abgeschlossen'}
           </button>
           <button
             type="button"
@@ -494,17 +506,17 @@ export function AuftragsverwaltungDialog({ open, onClose, onSubmit, defaultValue
                 : 'bg-background text-foreground border-input hover:bg-accent'
             }`}
           >
-            Storniert
+            {lookupLabel('auftragsverwaltung', 'status', 'storniert') ?? 'Storniert'}
           </button>
         </div>
         {showErrors && !fields.status && (
-          <p className="text-xs text-destructive mt-1">Pflichtfeld</p>
+          <p className="text-xs text-destructive mt-1" role="alert">{requiredMessage('auftragsverwaltung', 'status')}</p>
         )}
       </div>
     ),
     'prioritaet': (
       <div key="prioritaet" className="space-y-1.5">
-        <Label htmlFor="prioritaet">Priorität</Label>
+        <Label htmlFor="prioritaet">{labelFor('prioritaet')}</Label>
         <div role="radiogroup" className="flex flex-wrap gap-1.5">
           <button
             type="button"
@@ -517,7 +529,7 @@ export function AuftragsverwaltungDialog({ open, onClose, onSubmit, defaultValue
                 : 'bg-background text-foreground border-input hover:bg-accent'
             }`}
           >
-            Niedrig
+            {lookupLabel('auftragsverwaltung', 'prioritaet', 'niedrig') ?? 'Niedrig'}
           </button>
           <button
             type="button"
@@ -530,7 +542,7 @@ export function AuftragsverwaltungDialog({ open, onClose, onSubmit, defaultValue
                 : 'bg-background text-foreground border-input hover:bg-accent'
             }`}
           >
-            Normal
+            {lookupLabel('auftragsverwaltung', 'prioritaet', 'normal') ?? 'Normal'}
           </button>
           <button
             type="button"
@@ -543,64 +555,61 @@ export function AuftragsverwaltungDialog({ open, onClose, onSubmit, defaultValue
                 : 'bg-background text-foreground border-input hover:bg-accent'
             }`}
           >
-            Hoch
+            {lookupLabel('auftragsverwaltung', 'prioritaet', 'hoch') ?? 'Hoch'}
           </button>
         </div>
       </div>
     ),
     'fahrzeug': (
       <div key="fahrzeug" className="space-y-1.5">
-        <Label htmlFor="fahrzeug">Fahrzeug <span className="text-destructive" aria-hidden="true">*</span></Label>
+        <Label htmlFor="fahrzeug">{labelFor('fahrzeug')} <span className="text-destructive" aria-hidden="true">*</span></Label>
         <Combobox
           id="fahrzeug"
-          placeholder="Welches Fahrzeug?"
-          items={fahrzeugverwaltungListAll.map(r => ({
+          placeholder=""
+          items={((pid) => (pid ? fahrzeugverwaltungListAll.filter(r => extractRecordId(r.fields.kunde) === pid) : fahrzeugverwaltungListAll))(extractRecordId(fields.kunde)).map(r => ({
             id: r.record_id,
-            label: String(r.fields.kennzeichen ?? r.record_id),
+            label: displayNameOf('fahrzeugverwaltung', r.fields as Record<string, unknown>) || r.record_id,
           }))}
           value={extractRecordId(fields.fahrzeug)}
           onChange={id => setFields(f => ({ ...f, fahrzeug: id ? createRecordUrl(APP_IDS.FAHRZEUGVERWALTUNG, id) : undefined }))}
-          searchPlaceholder="Suchen…"
-          emptyText="Kein Treffer"
           onCreateNew={(q) => openCreateFahrzeugverwaltung("fahrzeug", q)}
-          createLabel="Neu in Fahrzeugverwaltung"
+          createLabel={t('create_in', { entity: appLabel('fahrzeugverwaltung') })}
         />
         {showErrors && !fields.fahrzeug && (
-          <p className="text-xs text-destructive mt-1">Pflichtfeld</p>
+          <p className="text-xs text-destructive mt-1" role="alert">{requiredMessage('auftragsverwaltung', 'fahrzeug')}</p>
         )}
       </div>
     ),
     'kunde': (
       <div key="kunde" className="space-y-1.5">
-        <Label htmlFor="kunde">Kunde <span className="text-destructive" aria-hidden="true">*</span></Label>
+        <Label htmlFor="kunde">{labelFor('kunde')} <span className="text-destructive" aria-hidden="true">*</span></Label>
         <Combobox
           id="kunde"
-          placeholder="Welcher Kunde?"
+          placeholder=""
           items={kundenverwaltungListAll.map(r => ({
             id: r.record_id,
-            label: String(r.fields.vorname ?? r.record_id),
+            label: displayNameOf('kundenverwaltung', r.fields as Record<string, unknown>) || r.record_id,
           }))}
           value={extractRecordId(fields.kunde)}
           onChange={id => setFields(f => ({ ...f, kunde: id ? createRecordUrl(APP_IDS.KUNDENVERWALTUNG, id) : undefined }))}
-          searchPlaceholder="Suchen…"
-          emptyText="Kein Treffer"
           onCreateNew={(q) => openCreateKundenverwaltung("kunde", q)}
-          createLabel="Neu in Kundenverwaltung"
+          createLabel={t('create_in', { entity: appLabel('kundenverwaltung') })}
         />
         {showErrors && !fields.kunde && (
-          <p className="text-xs text-destructive mt-1">Pflichtfeld</p>
+          <p className="text-xs text-destructive mt-1" role="alert">{requiredMessage('auftragsverwaltung', 'kunde')}</p>
         )}
       </div>
     ),
     'geschaetzter_preis': (
       <div key="geschaetzter_preis" className="space-y-1.5">
-        <Label htmlFor="geschaetzter_preis">Geschätzter Preis (€)</Label>
+        <Label htmlFor="geschaetzter_preis">{labelFor('geschaetzter_preis')}</Label>
         <Input
           id="geschaetzter_preis"
           type="number"
+          inputMode="decimal"
           step="any"
           {...numberInputProps(formEnhancements, 'geschaetzter_preis')}
-          placeholder="z. B. 150,00"
+          placeholder=""
           value={fields.geschaetzter_preis !== undefined ? fields.geschaetzter_preis : (computedValues['geschaetzter_preis'] ?? '')}
           onChange={e => setFields(f => ({ ...f, geschaetzter_preis: clampNumberValue(formEnhancements, 'geschaetzter_preis', e.target.value) }))}
         />
@@ -608,10 +617,10 @@ export function AuftragsverwaltungDialog({ open, onClose, onSubmit, defaultValue
     ),
     'auftrag_notizen': (
       <div key="auftrag_notizen" className="space-y-1.5">
-        <Label htmlFor="auftrag_notizen">Interne Notizen</Label>
+        <Label htmlFor="auftrag_notizen">{labelFor('auftrag_notizen')}</Label>
         <Textarea
           id="auftrag_notizen"
-          placeholder="Interne Hinweise, Besonderheiten..."
+          placeholder=""
           value={fields.auftrag_notizen ?? ''}
           onChange={e => setFields(f => ({ ...f, auftrag_notizen: e.target.value }))}
           rows={3}
@@ -619,7 +628,15 @@ export function AuftragsverwaltungDialog({ open, onClose, onSubmit, defaultValue
       </div>
     ),
   };
-  const orderedFields = applyFieldOrder(Object.keys(fieldBlocks), formEnhancements.fieldOrder);
+  // Fields this dialog never shows: the config's `hidden` and the fields the
+  // OVERVIEW changes with its own button (plan.dashboard.writes, how: button —
+  // a control, not a form value; S-3). A required field stays visible.
+  const DASHBOARD_BUTTON_FIELDS: string[] = [];
+  const ALWAYS_SHOWN: string[] = ['auftragsnummer', 'auftragstyp', 'arbeitsbeschreibung', 'status', 'fahrzeug', 'kunde'];
+  // the values the plan's create flow sets itself (fixed:…): preset on create and
+  // not asked — the dialog is the record's door, the flow's rule still holds (S-12)
+  const HIDDEN = new Set<string>([...(formEnhancements.hidden ?? []), ...DASHBOARD_BUTTON_FIELDS, ...(recordId ? [] : Object.keys(PLAN_CREATE_PRESETS))].filter(k => !ALWAYS_SHOWN.includes(k)));
+  const orderedFields = dropHidden(applyFieldOrder(Object.keys(fieldBlocks), formEnhancements.fieldOrder), HIDDEN);
   const orderedFieldsKey = orderedFields.map((it) => typeof it === 'string' ? it : it.row.join('+')).join(',');
 
   // Render-Modell für Computed-Felder:
@@ -687,9 +704,9 @@ export function AuftragsverwaltungDialog({ open, onClose, onSubmit, defaultValue
     // Backend-Feld mit €-Label ODER virtueller Computed-Key, dessen Name nach Geld aussieht.
     const looksLikeCurrency = CURRENCY_KEYS.has(k) || /(?:kosten|preis|betrag|gesamt|netto|brutto|summe|mwst|rabatt|anzahlung|umsatz|saldo)/i.test(k);
     if (looksLikeCurrency) {
-      return n.toLocaleString('de-DE', { style: 'currency', currency: 'EUR', minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      return n.toLocaleString(localeTag(), { style: 'currency', currency: CURRENCY, minimumFractionDigits: 2, maximumFractionDigits: 2 });
     }
-    return n.toLocaleString('de-DE', { maximumFractionDigits: 2 });
+    return n.toLocaleString(localeTag(), { maximumFractionDigits: 2 });
   }
 
   return (
@@ -711,14 +728,14 @@ export function AuftragsverwaltungDialog({ open, onClose, onSubmit, defaultValue
               }`}
             >
               <IconSparkles className={`h-3.5 w-3.5 ${aiOpen ? '' : 'text-primary'}`} />
-              <span className="hidden sm:inline">KI-Ausfüllen</span>
+              <span className="hidden sm:inline">{t('smart_fill')}</span>
               <IconChevronDown className={`h-3 w-3 transition-transform ${aiOpen ? 'rotate-180' : ''}`} />
             </button>
           )}
         </DialogHeader>
         {enablePhotoScan && aiOpen && (
           <div id="ai-fill-panel" className="border-b bg-muted/20 px-6 py-4 space-y-3">
-            <p className="text-xs text-muted-foreground">Versteht Fotos, Dokumente und Text und füllt alles für dich aus</p>
+            <p className="text-xs text-muted-foreground">{t('scan_header_sub')}</p>
             <div className="flex items-start gap-2 pl-0.5">
               <Checkbox
                 id="ai-use-personal-info"
@@ -728,21 +745,21 @@ export function AuftragsverwaltungDialog({ open, onClose, onSubmit, defaultValue
               />
               <span className="text-xs text-muted-foreground leading-snug">
                 <Label htmlFor="ai-use-personal-info" className="text-xs font-normal text-muted-foreground cursor-pointer inline">
-                  KI-Assistent darf zusätzlich Informationen zu meiner Person verwenden
+                  {t('useinfo_label')}
                 </Label>
                 {' '}
                 <button type="button" onClick={handleShowProfileInfo} className="text-xs text-primary hover:underline whitespace-nowrap">
-                  {profileLoading ? 'Lade...' : '(mehr Infos)'}
+                  {profileLoading ? t('useinfo_loading') : `(${t('useinfo_more')})`}
                 </button>
               </span>
             </div>
             {showProfileInfo && (
               <div className="rounded-md border bg-muted/50 p-2 text-xs max-h-40 overflow-y-auto">
-                <p className="font-medium mb-1">Folgende Infos über dich können von der KI genutzt werden:</p>
+                <p className="font-medium mb-1">{t('profile_preamble')}</p>
                 {profileData ? Object.values(profileData).map((v, i) => (
                   <span key={i}>{i > 0 && ", "}{typeof v === "object" ? JSON.stringify(v) : String(v)}</span>
                 )) : (
-                  <span className="text-muted-foreground">Profil konnte nicht geladen werden</span>
+                  <span className="text-muted-foreground">{t('useinfo_error')}</span>
                 )}
               </div>
             )}
@@ -760,7 +777,7 @@ export function AuftragsverwaltungDialog({ open, onClose, onSubmit, defaultValue
                 ${scanning
                   ? 'border-primary/40 bg-primary/5'
                   : scanSuccess
-                    ? 'border-green-500/40 bg-green-50/50 dark:bg-green-950/20'
+                    ? 'border-success/40 bg-success/5'
                     : dragOver
                       ? 'border-primary bg-primary/10 scale-[1.01]'
                       : 'border-muted-foreground/25 hover:border-primary/50 hover:bg-muted/50'
@@ -773,18 +790,18 @@ export function AuftragsverwaltungDialog({ open, onClose, onSubmit, defaultValue
                     <IconLoader2 className="h-7 w-7 text-primary animate-spin" />
                   </div>
                   <div className="text-center">
-                    <p className="text-sm font-medium">KI analysiert...</p>
-                    <p className="text-xs text-muted-foreground mt-0.5">Felder werden automatisch ausgefüllt</p>
+                    <p className="text-sm font-medium">{t('scan_analyzing')}</p>
+                    <p className="text-xs text-muted-foreground mt-0.5">{t('scan_analyzing_sub')}</p>
                   </div>
                 </div>
               ) : scanSuccess ? (
                 <div className="flex flex-col items-center justify-center py-8 gap-3">
-                  <div className="h-14 w-14 rounded-full bg-green-100 dark:bg-green-900/30 flex items-center justify-center">
-                    <IconCircleCheck className="h-7 w-7 text-green-600 dark:text-green-400" />
+                  <div className="h-14 w-14 rounded-full bg-success/10 flex items-center justify-center">
+                    <IconCircleCheck className="h-7 w-7 text-success" />
                   </div>
                   <div className="text-center">
-                    <p className="text-sm font-medium text-green-700 dark:text-green-400">Felder ausgefüllt!</p>
-                    <p className="text-xs text-muted-foreground mt-0.5">Prüfe die Werte und passe sie ggf. an</p>
+                    <p className="text-sm font-medium text-success">{t('scan_success')}</p>
+                    <p className="text-xs text-muted-foreground mt-0.5">{t('scan_success_sub')}</p>
                   </div>
                 </div>
               ) : (
@@ -793,7 +810,7 @@ export function AuftragsverwaltungDialog({ open, onClose, onSubmit, defaultValue
                     <IconPhotoPlus className="h-7 w-7 text-primary/70" />
                   </div>
                   <div className="text-center">
-                    <p className="text-sm font-medium">Foto oder Dokument hierher ziehen oder auswählen</p>
+                    <p className="text-sm font-medium">{t('scan_upload')}</p>
                   </div>
                 </div>
               )}
@@ -817,11 +834,11 @@ export function AuftragsverwaltungDialog({ open, onClose, onSubmit, defaultValue
             <div className="grid grid-cols-3 gap-2">
               <Button type="button" variant="outline" size="sm" className="h-10 text-xs" disabled={scanning}
                 onClick={e => { e.stopPropagation(); cameraInputRef.current?.click(); }}>
-                <IconCamera className="h-3.5 w-3.5 mr-1" />Kamera
+                <IconCamera className="h-3.5 w-3.5 mr-1" />{t('scan_camera_btn')}
               </Button>
               <Button type="button" variant="outline" size="sm" className="h-10 text-xs" disabled={scanning}
                 onClick={e => { e.stopPropagation(); fileInputRef.current?.click(); }}>
-                <IconUpload className="h-3.5 w-3.5 mr-1" />Foto wählen
+                <IconUpload className="h-3.5 w-3.5 mr-1" />{t('scan_file_btn')}
               </Button>
               <Button type="button" variant="outline" size="sm" className="h-10 text-xs" disabled={scanning}
                 onClick={e => {
@@ -832,13 +849,13 @@ export function AuftragsverwaltungDialog({ open, onClose, onSubmit, defaultValue
                     setTimeout(() => { if (fileInputRef.current) fileInputRef.current.accept = 'image/*,application/pdf'; }, 100);
                   }
                 }}>
-                <IconFileText className="h-3.5 w-3.5 mr-1" />Dokument
+                <IconFileText className="h-3.5 w-3.5 mr-1" />{t('scan_doc_btn')}
               </Button>
             </div>
 
             <div className="relative">
               <Textarea
-                placeholder="Text eingeben oder einfügen, z.B. Notizen, E-Mails, Beschreibungen..."
+                placeholder={t('scan_text_placeholder')}
                 value={aiText}
                 onChange={e => {
                   setAiText(e.target.value);
@@ -866,7 +883,7 @@ export function AuftragsverwaltungDialog({ open, onClose, onSubmit, defaultValue
                     if (text) setAiText(prev => prev ? prev + '\n' + text : text);
                   } catch {}
                 }}
-                title="Paste"
+                title={t('paste')}
               >
                 <IconClipboard className="h-4 w-4" />
               </button>
@@ -880,7 +897,7 @@ export function AuftragsverwaltungDialog({ open, onClose, onSubmit, defaultValue
                 disabled={scanning}
                 onClick={() => handleAiExtract()}
               >
-                <IconSparkles className="h-3.5 w-3.5 mr-1.5" />Analysieren
+                <IconSparkles className="h-3.5 w-3.5 mr-1.5" />{t('scan_text_analyze')}
               </Button>
             )}
           </div>
@@ -892,9 +909,25 @@ export function AuftragsverwaltungDialog({ open, onClose, onSubmit, defaultValue
               const renderField = (k: string) => {
                 const inlineHints = computedLayout.anchors[k] ?? [];
                 const refs = applookupRefs[k] ?? [];
+                // A field the plan gives to a TOOL. On CREATE it is not shown
+                // at all — the value does not exist yet and typing one only
+                // gets overwritten. On EDIT it stays a normal input with a
+                // note: when a tool could not compose its value (a missing
+                // ingredient), this is the only place to repair the record.
+                if (SYSTEM_ASSIGNED.includes(k) && !recordId) {
+                  return (
+                    <div key={k} className="space-y-1.5 min-w-0">
+                      <Label>{labelFor(k)}</Label>
+                      <p className="text-sm text-muted-foreground">{t('assigned_by_system')}</p>
+                    </div>
+                  );
+                }
                 return (
                   <div key={k} className="space-y-1.5 min-w-0">
                     {fieldBlocks[k]}
+                    {SYSTEM_ASSIGNED.includes(k) && (
+                      <p className="text-xs text-muted-foreground">{t('assigned_by_system')}</p>
+                    )}
                     {refs.map(({ lookupKey }) => {
                       // Show the live numeric value the formula will pull from
                       // the selected lookup target (e.g. "Monatspreis: 34,90 €"
@@ -975,7 +1008,7 @@ export function AuftragsverwaltungDialog({ open, onClose, onSubmit, defaultValue
             {showErrors && missingRequired.length > 0 && (
               <p className="text-xs text-destructive flex items-center gap-1.5" role="alert">
                 <IconAlertCircle className="h-3.5 w-3.5 shrink-0" />
-                Bitte fülle die markierten Pflichtfelder aus.
+                {t('missing_required')}
               </p>
             )}
             {recordId && (
@@ -991,13 +1024,13 @@ export function AuftragsverwaltungDialog({ open, onClose, onSubmit, defaultValue
             </div>
           )}
           <DialogFooter className="sticky bottom-0 border-t bg-background/95 backdrop-blur px-6 py-3 gap-2 max-sm:flex-row">
-            <Button type="button" variant="outline" onClick={onClose} className="max-sm:h-12 max-sm:flex-1 max-sm:text-base">Abbrechen</Button>
+            <Button type="button" variant="outline" onClick={onClose} className="max-sm:h-12 max-sm:flex-1 max-sm:text-base">{t('cancel')}</Button>
             <Button
               type="submit"
               className="max-sm:h-12 max-sm:flex-1 max-sm:text-base"
               disabled={saving || !isDirty || (showErrors && missingRequired.length > 0)}
             >
-              {saving ? 'Speichern...' : defaultValues ? 'Speichern' : 'Erstellen'}
+              {saving ? t('saving') : defaultValues ? t('save') : t('create')}
             </Button>
           </DialogFooter>
         </form>

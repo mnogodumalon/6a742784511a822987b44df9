@@ -3,56 +3,63 @@
 These files are pre-generated. Do NOT Read the pre-generated source files — their contracts and contents are in THIS file and in the key-file parts listed below.
 Key file contents (types/app.ts, livingAppsService.ts, App.tsx, Layout.tsx, hooks/libs) are in .scaffold_files_p1, .scaffold_files_p2 — Read each of them with ONE Read right after this file.
 EXCEPTION: DashboardOverview.tsx is NOT included here. You MUST Read it with the Read tool before Write.
-AdminPage.tsx is pre-generated but NOT inlined — Read it only if you need to reference its structure.
 Your job: Analyze data (1-2 sentences), Read then Write DashboardOverview.tsx (once), build.
+Large custom UI blocks (a self-contained concept of ~60+ lines no widget covers) are NOT written inline: dictate the props interface in a brief, dispatch build_components (ONE call, all components), write the Overview against your own interface, and call await_components before any gate or build — see CLAUDE.md Step 1b.
 Loading/error UIs are pre-generated in src/components/DashboardStates.tsx — keep the DashboardSkeleton/DashboardError import and the two early-returns; never re-implement them.
-Component API contracts (DashboardGrid, WorkList, HeroBanner, StatCard, SatelliteSection, polish, RecordView) AND every {Entity}Dialog contract (incl. the exported {Entity}DialogDefaults prefill type) are inlined in the cheatsheet section below — do NOT Read those files. Read a widget file only for the ONE widget you compose (plus its .example.tsx).
-The per-entity {Entity}Details blocks are inlined IN FULL below — EVERY overlay body composes its entity's block. The gate only spot-checks that one Details block appears somewhere in the file, so completeness is on you: give each entity you let the user click its OWN branch in the overlay union, and never point one entity's click at another entity's type — the lookup then misses and the sheet opens empty.
+Component API contracts (EntityCrud — the CRUD/overlay plumbing — plus DashboardGrid, WorkList, HeroBanner, StatCard, SatelliteSection, polish, RecordView) are inlined in the cheatsheet section below — do NOT Read those files. Read a widget file only for the ONE widget you compose (plus its .example.tsx).
+Dialogs and the record overlay are OWNED by the pre-generated useEntityCrud()/{crud.surfaces} (contract in the cheatsheet below): wire EVERY record click to crud.<entity>.openDetail(record), creates/edits to crud.<entity>.openCreate(defaults)/openEdit(record), put the record's next workflow step into the footer option, and keep {crud.surfaces} as the LAST child of the page JSX. `<entity>` is the camelCase key spelled out in the contract below — the SAME key everywhere in this API, `top.type` included; the snake_case identifier is never an API key (a live build wrote crud.<snake_case> and lost a whole build cycle to TS2551, in the same file where it had used the camelCase form correctly two lines up). Never re-roll dialog state, submit handlers, an overlay stack or a RecordOverlayHost — completeness of the overlay bodies is generated, but WHICH clicks open them is on you: every entity the user can see needs its click wired.
+The Enriched* types are inlined below IN FULL — take those field names verbatim; never infer one from the target entity.
+Entity display names come from appLabel(key) — every key is listed below; never re-type a name, and never wrap one in a local helper.
 index.css is pre-generated with the shared design system. Do NOT edit it.
 src/config/ai-features.ts is editable — set AI_PHOTO_SCAN['Entity'] = true to enable photo scan in dialogs.
 NEVER use Bash cat/echo/heredoc for file operations — always use Read/Write/Edit tools.
 
-Generated 114 scaffold files:
+Generated 212 scaffold files:
   - src/App.tsx
+  - src/main.tsx
+  - src/components/AppRouter.tsx
+  - src/i18n/index.ts
+  - src/i18n/common.ts
   - src/components/ErrorBoundary.tsx
   - src/components/ErrorBus.tsx
   - src/components/Layout.tsx
   - src/types/la-widgets.d.ts
   - src/components/PageShell.tsx
-  - src/components/ActionsBar.tsx
-  - src/components/ActionsSidebar.tsx
-  - src/components/ActionsDrawer.tsx
-  - src/pages/DashboardOverview.tsx
+  - src/pages/WorkbenchPage.tsx
   - src/components/DashboardStates.tsx
   - src/components/ConfirmDialog.tsx
-  - src/components/ActionInputDialog.tsx
   - src/components/StatCard.tsx
-  - src/components/TypingDots.tsx
   - src/components/DashboardGrid.tsx
   - src/components/WorkList.tsx
   - src/components/HeroBanner.tsx
   - src/components/SatelliteSection.tsx
+  - src/components/PickExistingDialog.tsx
   - scripts/check-dashboard.mjs
   - scripts/check-lookup-keys.mjs
   - scripts/check-hub.mjs
   - scripts/check-icons.mjs
   - scripts/check-blocks.mjs
+  - scripts/check-components.mjs
   - scripts/check-public.mjs
   - scripts/check-hooks.mjs
+  - scripts/check-all.mjs
   - scripts/check-intents.mjs
+  - scripts/check-plan.mjs
   - scripts/wire-intent.mjs
+  - scripts/i18n-tx.mjs
+  - scripts/heal-tsc.mjs
+  - scripts/heal-gates.mjs
+  - scripts/check-staging.mjs
+  - scripts/check-vsql.mjs
   - src/components/Combobox.tsx
   - src/components/DatePicker.tsx
   - .placeholder-tasks.json
   - src/config/form-enhancements/types.ts
-  - src/config/form-enhancements/Kundenverwaltung.ts
-  - src/config/form-enhancements/Fahrzeugverwaltung.ts
-  - src/config/form-enhancements/Auftragsverwaltung.ts
-  - src/config/form-enhancements/Rechnungsverwaltung.ts
   - scripts/parse-formulas.mjs
   - scripts/apply-placeholders.mjs
   - src/config/intents.ts
   - src/components/IntentsNav.tsx
+  - src/components/NavRows.tsx
   - src/components/blocks/IntentWizardShell.tsx
   - src/components/IntentWizardShell.tsx
   - src/components/blocks/EntitySelectStep.tsx
@@ -61,30 +68,128 @@ Generated 114 scaffold files:
   - src/components/BudgetTracker.tsx
   - src/components/blocks/StatusBadge.tsx
   - src/components/StatusBadge.tsx
+  - src/components/blocks/AvailabilityRangePicker.tsx
+  - src/components/blocks/SummaryStep.tsx
+  - src/components/blocks/SuccessStep.tsx
+  - src/components/blocks/StepNav.tsx
+  - src/components/blocks/ChoiceGroup.tsx
+  - src/components/blocks/ChoiceChecks.tsx
+  - src/components/blocks/FieldErrorSummary.tsx
+  - src/components/blocks/Field.tsx
+  - src/components/blocks/Bound.tsx
+  - src/components/blocks/InlineCreate.tsx
+  - src/components/blocks/FileField.tsx
+  - src/components/blocks/GeoField.tsx
+  - src/components/blocks/ListEntries.tsx
+  - src/components/blocks/SuggestionPicker.tsx
+  - src/components/blocks/LoadProblem.tsx
+  - src/components/blocks/ViewTextEditor.tsx
+  - src/components/blocks/SubmissionLinkBox.tsx
+  - src/components/blocks/OptionVote.tsx
+  - src/lib/journey/policy.ts
+  - src/lib/journey/usePolicy.ts
+  - src/lib/journey/intentPolicy.ts
+  - src/lib/journey/port.ts
+  - src/lib/journey/format.ts
+  - src/lib/journey/reference.ts
+  - src/lib/journey/draft.ts
+  - src/lib/journey/occupancy.ts
+  - src/lib/journey/selectMode.ts
+  - src/lib/journey/search.ts
+  - src/lib/journey/fields.ts
+  - src/lib/journey/recordLabels.ts
+  - src/lib/journey/flowLinks.ts
+  - src/lib/journey/upload.ts
+  - src/lib/journey/useOccupancy.ts
+  - src/lib/journey/useRecordCount.ts
+  - src/lib/journey/readFailures.ts
+  - src/lib/journey/exclusive.ts
+  - src/lib/journey/useLiveList.ts
+  - src/lib/journey/visitorKey.ts
+  - src/lib/journey/ownSubmissions.ts
+  - src/lib/journey/useRecordSearch.ts
+  - src/lib/journey/useStepForm.ts
+  - src/lib/journey/useJourneySubmit.ts
+  - src/lib/journey/summary.ts
+  - src/lib/journey/suggestions.ts
+  - src/lib/journey/ranking.ts
+  - src/lib/journey/submissions.ts
+  - src/lib/journey/useOptionVote.ts
+  - src/lib/journey/useChildList.ts
+  - src/lib/journey/useEntrySections.ts
+  - src/lib/journey/usePublicEntry.ts
+  - src/lib/journey/usePublicList.ts
+  - src/lib/journey/index.ts
+  - src/lib/journey/publicPort.ts
+  - src/lib/journey/usePublicPage.ts
+  - src/lib/journey/pageFrame.ts
+  - src/lib/journey/usePageSend.ts
+  - src/lib/journey/publicColumn.ts
+  - src/lib/journey/publicSend.ts
+  - src/lib/journey/rules.ts
+  - src/lib/journey/votes.ts
+  - src/lib/journey/messages.ts
+  - src/services/journeyPort.ts
+  - src/config/journey.ts
+  - src/config/plan.ts
+  - src/config/device.ts
+  - src/components/public/DesignedDisplay.tsx
+  - src/lib/journey/displayOrder.ts
+  - src/lib/journey/refNames.ts
+  - src/config/designs.ts
+  - src/config/pages.ts
+  - src/lib/journey/pageSpec.ts
+  - src/lib/journey/useCounters.ts
+  - src/config/entries.ts
+  - src/components/public/DesignedVote.tsx
+  - src/components/public/DesignedEntry.tsx
+  - src/components/public/DesignedList.tsx
+  - src/components/public/DesignedPage.tsx
+  - src/components/public/CustomSlot.tsx
+  - src/components/public/custom/index.ts
+  - src/config/lists.ts
+  - src/pages/public/designed/index.ts
+  - _public/planned.json
+  - scripts/check-journey.mjs
+  - scripts/render-smoke.mjs
+  - scripts/probe-block.mjs
+  - src/lib/consent.ts
   - src/index.css
+  - src/lib/origin.ts
+  - src/lib/colorScheme.ts
+  - src/lib/host.ts
+  - src/lib/permissions.ts
+  - src/components/ToolButton.tsx
   - src/lib/sentry.ts
   - src/lib/stale-bundle.ts
   - src/lib/ai.ts
-  - src/lib/highlight.tsx
-  - src/lib/run-results.ts
-  - src/lib/actions-agent.ts
-  - src/context/ActionsContext.tsx
-  - src/components/ChatWidget.tsx
-  - src/components/ActionCodeDrawer.tsx
   - src/components/VersionCheck.tsx
   - src/components/AttachmentsSection.tsx
-  - src/config/ai-features.ts
   - src/lib/formatters.ts
   - src/lib/polish.ts
   - src/hooks/useDashboardData.ts
+  - src/hooks/useLiveRecords.ts
   - src/lib/publicClient.ts
   - src/pages/public/PublicFormPage.tsx
   - src/pages/public/registry.tsx
   - src/pages/public/PublicPage.tsx
   - src/components/PublicShell.tsx
-  - src/components/PublicPagesNav.tsx
   - src/lib/publicPagesAdmin.ts
   - src/pages/PublicPagesAdmin.tsx
+  - src/pages/PublicPageFields.tsx
+  - src/components/FieldPolicyEditor.tsx
+  - src/lib/intentsAdmin.ts
+  - src/pages/IntentFields.tsx
+  - src/components/IntentPolicyLoader.tsx
+  - src/lib/pageJobs.ts
+  - src/lib/publicDoors.ts
+  - src/components/PageJobDialog.tsx
+  - src/pages/IntentsAdmin.tsx
+  - src/lib/appMap.ts
+  - src/pages/AppMap.tsx
+  - src/components/PlanNotice.tsx
+  - src/hooks/usePageJobs.ts
+  - src/components/PageJobStatus.tsx
   - src/types/enriched.ts
   - src/lib/enrich.ts
   - src/components/AddressAutocomplete.tsx
@@ -103,36 +208,175 @@ Generated 114 scaffold files:
   - src/components/widgets/MapWidget.example.tsx
   - src/components/widgets/ChartWidget.tsx
   - src/components/widgets/ChartWidget.example.tsx
+  - src/components/widgets/QrCode.tsx
+  - src/components/widgets/QrCode.example.tsx
+  - src/components/widgets/PublicPageQr.tsx
+  - src/components/widgets/SubmissionEditLink.tsx
+  - src/components/widgets/RecordDoorLink.tsx
   - tsconfig.app.json
-  - src/pages/KundenverwaltungPage.tsx
   - src/components/dialogs/KundenverwaltungDialog.tsx
-  - src/components/dialogs/KundenverwaltungViewDialog.tsx
-  - src/pages/KundenverwaltungDetailPage.tsx
   - src/components/details/KundenverwaltungDetails.tsx
-  - src/pages/FahrzeugverwaltungPage.tsx
   - src/components/dialogs/FahrzeugverwaltungDialog.tsx
-  - src/components/dialogs/FahrzeugverwaltungViewDialog.tsx
-  - src/pages/FahrzeugverwaltungDetailPage.tsx
   - src/components/details/FahrzeugverwaltungDetails.tsx
-  - src/pages/AuftragsverwaltungPage.tsx
   - src/components/dialogs/AuftragsverwaltungDialog.tsx
-  - src/components/dialogs/AuftragsverwaltungViewDialog.tsx
-  - src/pages/AuftragsverwaltungDetailPage.tsx
   - src/components/details/AuftragsverwaltungDetails.tsx
-  - src/pages/RechnungsverwaltungPage.tsx
   - src/components/dialogs/RechnungsverwaltungDialog.tsx
-  - src/components/dialogs/RechnungsverwaltungViewDialog.tsx
-  - src/pages/RechnungsverwaltungDetailPage.tsx
   - src/components/details/RechnungsverwaltungDetails.tsx
+  - src/components/EntityCrud.tsx
   - src/types/leaflet-plugins.d.ts
-  - src/pages/AdminPage.tsx
-  - src/components/dialogs/BulkEditDialog.tsx
+  - .lane-context.md
+  - src/theme/custom-colors.css
+  - scripts/check-scheme.mjs
+
+## The enrich() output contract
+
+`enrich<Entity>(...)` returns the record plus EXACTLY the extra fields below and no others.
+The resolved name of a lookup is ALWAYS `<lookupField>Name`, never the target entity's own display field:
+WRONG: `auftrag.fahrzeugKennzeichen`, `rechnung.kundeVorname` — RIGHT: `auftrag.fahrzeugName`, `rechnung.kundeName`.
+Enriched fields live ONLY on the Enriched* type — whatever carries a record you read them from (overlay-union member, callback param) must be typed Enriched*, not the raw record type:
+WRONG: `{ type: 'rechnung'; record: Rechnungen }` … `top.record.kundeName` (TS2339) — RIGHT: `{ type: 'rechnung'; record: EnrichedRechnungen }`.
+
+## src/types/enriched.ts
+```
+import type { Auftragsverwaltung, Fahrzeugverwaltung, Rechnungsverwaltung } from './app';
+
+export type EnrichedFahrzeugverwaltung = Fahrzeugverwaltung & {
+  kundeName: string;
+};
+
+export type EnrichedAuftragsverwaltung = Auftragsverwaltung & {
+  fahrzeugName: string;
+  kundeName: string;
+};
+
+export type EnrichedRechnungsverwaltung = Rechnungsverwaltung & {
+  kundeName: string;
+  auftragName: string;
+};
+
+```
+
+## Localized entity names — appLabel(), never a literal
+
+`appLabel(key)` from '@/i18n' returns the entity name in the ACTIVE language.
+These are ALL the keys; the names are shown for orientation only:
+
+  appLabel('kundenverwaltung')     →  Kundenverwaltung
+  appLabel('fahrzeugverwaltung')   →  Fahrzeugverwaltung
+  appLabel('auftragsverwaltung')   →  Auftragsverwaltung
+  appLabel('rechnungsverwaltung')  →  Rechnungsverwaltung
+
+WRONG: `title="Kundenverwaltung"` — and equally wrong: a local helper that returns
+       that literal behind an `i18n-exempt` marker. Gate 21 and the mechanical
+       healer both SKIP that marker, so the label stays frozen in one language
+       and NOTHING reports it.
+RIGHT: `title={appLabel('kundenverwaltung')}`
 
 ## Component API cheatsheet
 
 Extracted verbatim from the component file headers — reading the files
 would give you EXACTLY this. Do NOT Read these files for their
 contracts; Read one only if the contract below is insufficient.
+
+### src/i18n/index.ts
+```
+/**
+ * src/i18n/index.ts — runtime language layer (generated). NEVER edit.
+ *
+ * The dashboard ships the CORE locales de/en baked in; ADDITIONAL locales
+ * (e.g. ru) load as overlays from `locales/{lang}.json` next to the bundle —
+ * uploaded server-side, no rebuild needed. The active locale is chosen at
+ * runtime: LA profile language → localStorage 'app-locale' → build locale.
+ * Switching remounts the tree (LocaleGate in App.tsx), so plain calls inside
+ * component bodies stay correct — never hoist their results into module-scope
+ * constants.
+ *
+ * Scaffold chrome and structure labels are already localized — read them,
+ * never re-type them:
+ *   t(key, params?)                 — catalog chrome text ('save', 'search', …)
+ *   tp(key, n, params?)             — plural-aware: catalog keys key_one/key_few/
+ *                                     key_many/key_other (Intl.PluralRules)
+ *   appLabel(entityKey)             — localized entity display name
+ *   fieldLabel(entityKey, field)    — localized field label
+ *   lookupLabel(entityKey, field, optionKey) — lookup option label (null = unknown)
+ *   dateFormat()/dateTimeFormat()/dateFnsLocale()/localeTag()/CURRENCY
+ *
+ * Text YOU write (overview, intent pages, bespoke public pages): write it
+ * ONCE in the build language and MARK it with tx — the pipeline generates
+ * every translation after you finish. NEVER write translations yourself,
+ * NEVER build translation tables.
+ *
+ *   import { tx, appLabel } from '@/i18n';
+ *   <h2>{tx('Auslastung')}</h2>
+ *   label: tx('Bearbeiten')
+ *   toast(tx`${name} — zurückgegeben`)   // tagged template for interpolation
+ *
+ * The tagged form keeps expressions OUT of the sentence ({0}/{1} slots), so
+ * it stays translatable — never assemble text with plain `${…}` literals or
+ * string concatenation. tx at MODULE SCOPE freezes one language at import
+ * time — call it inside the component body only. Deliberate exceptions
+ * (brand names, codes) take an i18n-exempt comment on the line.
+ *
+ * WRONG: <h2>Auslastung</h2>            (unmarked — frozen in one language)
+ * WRONG: const T = tx('Auslastung');    (module scope — frozen at import)
+ * RIGHT: <h2>{tx('Auslastung')}</h2>    (translated at render time)
+ *
+ * makeT (LEGACY): older pages carry per-page {de,en} tables and render
+ * tt('key') — still fully supported, but do not write new ones.
+ */
+```
+
+### src/components/EntityCrud.tsx
+```
+/**
+ * EntityCrud — pre-generated CRUD + overlay plumbing for the dashboard.
+ * Compose it; NEVER re-roll dialog state, submit handlers, an overlay stack
+ * or a RecordOverlayHost in the page — this file owns all of it.
+ *
+ * API at a glance:
+ *   const data = useDashboardData();
+ *   const crud = useEntityCrud(data, {
+ *     // optional — the ONE semantic slot on the overlay: the record's next
+ *     // workflow step. Return undefined for types without one.
+ *     footer: (top) => top.type === 'kundenverwaltung'
+ *       ? { label: …, onClick: () => … }
+ *       : undefined,
+ *   });
+ *
+ *   `top.type` is the SAME camelCase key as `crud.<entity>` — one spelling
+ *   per entity, everywhere in this API.
+ *   …
+ *   crud.kundenverwaltung.openCreate({ …defaults })   // create dialog, prefilled — defaults are
+ *                                       // shape-tolerant: bare lookup keys / record ids are fine
+ *   crud.kundenverwaltung.openEdit(record)            // edit dialog (recordId + defaults wired)
+ *   crud.kundenverwaltung.openDetail(record)          // record overlay — pass the RAW record,
+ *                                       // enrichment is resolved inside
+ *   crud.overlay                         // RecordOverlayStack<OverlayItem> for drills:
+ *                                       // push / pop / replace / close
+ *   crud.enriched.kundenverwaltung              // the display-ready array for EVERY entity —
+ *                                       // Enriched* where relations exist, the raw array
+ *                                       // otherwise. Reuse these; never call enrich*()
+ *                                       // in the page, and never guess which entity has
+ *                                       // one: they all do.
+ *   {crud.surfaces}                      // render ONCE at the end of the page JSX:
+ *                                       // all entity dialogs + the overlay host
+ *
+ * Built in (do NOT re-implement): optimistic update + Rückgängig counter-write
+ * on edit, fetchAll-on-error, edit-from-overlay, and per-entity overlay bodies
+ * (RecordHeader + <{Entity}Details> with every relation reachable and the
+ * contextual "+" prefilled; list-field back-references additionally get a
+ * "choose existing" picker that links an EXISTING record — built in, do not
+ * re-roll). Drag writes (onEventDrop/onCardMove) stay YOURS:
+ * optimistic setter first, PATCH in background, undoToast with counter-write.
+ *
+ * Overlay content per entity (the host renders these — you never compose
+ * Details blocks yourself):
+ *   kundenverwaltung: vorname, nachname, telefon, email, strasse, hausnummer, plz, ort, …  ·  ← fahrzeugverwaltung (list + contextual +) · ← auftragsverwaltung (list + contextual +) · ← rechnungsverwaltung (list + contextual +)
+ *   fahrzeugverwaltung: kennzeichen, marke, modell, baujahr, fin, kilometerstand, kraftstoff, kunde, …  ·  → kundenverwaltung · ← auftragsverwaltung (list + contextual +)
+ *   auftragsverwaltung: auftragsnummer, auftragstyp, arbeitsbeschreibung, wunschtermin, status, prioritaet, fahrzeug, kunde, …  ·  → fahrzeugverwaltung · → kundenverwaltung · ← rechnungsverwaltung (list + contextual +)
+ *   rechnungsverwaltung: rechnungsnummer, rechnungsdatum, nettobetrag, mwst_satz, mwst_betrag, gesamtbetrag, zahlungsstatus, zahlungsdatum, …  ·  → kundenverwaltung · → auftragsverwaltung
+ */
+```
 
 ### src/components/DashboardGrid.tsx
 ```
@@ -182,7 +426,7 @@ contracts; Read one only if the contract below is insufficient.
  * WorkList — the aside ACTION list (not a link list).
  *
  * Anatomy it owns, so it cannot degrade between builds:
- *   · every row opens the record's detail (→ <RecordOverlay>) via `onItemClick`
+ *   · every row opens the record's detail (→ `crud.<entity>.openDetail(record)`) via `onItemClick`
  *   · the trailing quick-action performs the workflow's NEXT STEP (advance the
  *     status, confirm, check-out) — wired as role="button" with stopPropagation,
  *     never a nested <button>
@@ -202,7 +446,7 @@ contracts; Read one only if the contract below is insufficient.
  *                     <span className="text-muted-foreground"> · {formatDate(r.fields.faellig)}</span></>,
  *       action: { label: '✓ Weiter', onClick: () => advance(r) },   // same shared helper as board + overlay
  *     }))}
- *     onItemClick={id => overlay.replace({ id })}
+ *     onItemClick={id => { const r = faellige.find(x => x.record_id === id); if (r) crud.auftraege.openDetail(r); }}
  *     empty={{ text: 'Alles im Zeitplan — nächster Termin Di 11:00', action: { label: 'Neuer Auftrag', onClick: openCreate } }}
  *   />
  */
@@ -272,12 +516,16 @@ contracts; Read one only if the contract below is insufficient.
  * Mängel/Berichte/Fotos/…), the hub's overlay shows ONE of these per satellite
  * entity. The component bakes in the three mechanics that are easy to get wrong
  * by hand, so they're guaranteed by construction:
- *   1. it ALWAYS renders a "+" (the `onAdd` prop is required) — no read-only
- *      satellite sections;
+ *   1. it renders a "+" whenever the user may create (`onAdd` given — the
+ *      scaffold leaves it out for a list the user may not write);
  *   2. clicking a row calls `onOpen` (→ open the record's DETAIL overlay via
  *      overlay.push), NEVER the edit form — editing happens from inside that
  *      detail;
- *   3. consistent header-with-count + relation-list + dashed-add layout.
+ *   3. consistent header-with-count + relation-list + dashed-add layout;
+ *   4. optional `onPick` — a second dashed action "choose existing" for
+ *      satellites whose members already exist before they join (a consultant,
+ *      a customer). EntityCrud wires it for every list-field (multipleapplookup)
+ *      back-reference; hand-rendered sections may pass it too.
  *
  * Render one per entity in HUB_TOPOLOGY[hubKey]; the gate checks completeness.
  *
@@ -305,7 +553,9 @@ contracts; Read one only if the contract below is insufficient.
  *                            ❌ clock.toISOString()
  *                            ✓ format(clock, 'yyyy-MM-dd')           // day key
  *                            ✓ format(clock, "yyyy-MM-dd'T'HH:mm")   // datetime
- *   gruss(d)               time-of-day greeting ("Guten Morgen!" / "Guten Tag!" / "Guten Abend!")
+ *   gruss(d)               time-of-day greeting, personalized by itself when the
+ *                          logged-in profile has a first name ("Guten Abend, Anna!",
+ *                          fallback "Guten Abend!") — never append the name yourself
  *   namen(xs, max?)        "Anna & Ben +2" — the first names, cleanly shortened
  *   ENTRANCE               staggered-entrance className (motion-safe, ~700ms)
  *   entranceDelay(ms)      per-block delay style — stagger blocks 0/120/240/360ms
@@ -432,411 +682,4 @@ contracts; Read one only if the contract below is insufficient.
  *                     RecordOverlayHost's `footer` return type widened too.)
  * @since 2026-06-03  (1.0.0: first release.)
  */
-```
-
-### src/components/dialogs/AuftragsverwaltungDialog.tsx
-```
-/**
- * AuftragsverwaltungDialog — pre-generated create/edit dialog for Auftragsverwaltung.
- *
- * Props: open, onClose, onSubmit(fields) => Promise<void>, defaultValues?,
- * recordId? (pass when EDITING — enables the attachments section),
- * fahrzeugverwaltungList (full hook array — resolves the Fahrzeugverwaltung applookup),
- * kundenverwaltungList (full hook array — resolves the Kundenverwaltung applookup),
- * enablePhotoScan?, enablePhotoLocation?.
- *
- * defaultValues is SHAPE-TOLERANT and its prop type is the EXPORTED
- * AuftragsverwaltungDialogDefaults — NOT the entity field type: lookup fields accept
- * the bare KEY string (or LookupValue), applookup fields the bare record id
- * (or record URL); the dialog normalizes. Type prefill STATE with the export:
- *  ❌ useState<Partial<Auftragsverwaltung['fields']>>({ … })   // LookupValue fields reject string prefills (TS2322)
- *  ✓ useState<AuftragsverwaltungDialogDefaults | undefined>(undefined)
- */
-```
-
-### src/components/dialogs/FahrzeugverwaltungDialog.tsx
-```
-/**
- * FahrzeugverwaltungDialog — pre-generated create/edit dialog for Fahrzeugverwaltung.
- *
- * Props: open, onClose, onSubmit(fields) => Promise<void>, defaultValues?,
- * recordId? (pass when EDITING — enables the attachments section),
- * kundenverwaltungList (full hook array — resolves the Kundenverwaltung applookup),
- * enablePhotoScan?, enablePhotoLocation?.
- *
- * defaultValues is SHAPE-TOLERANT and its prop type is the EXPORTED
- * FahrzeugverwaltungDialogDefaults — NOT the entity field type: lookup fields accept
- * the bare KEY string (or LookupValue), applookup fields the bare record id
- * (or record URL); the dialog normalizes. Type prefill STATE with the export:
- *  ❌ useState<Partial<Fahrzeugverwaltung['fields']>>({ … })   // LookupValue fields reject string prefills (TS2322)
- *  ✓ useState<FahrzeugverwaltungDialogDefaults | undefined>(undefined)
- */
-```
-
-### src/components/dialogs/KundenverwaltungDialog.tsx
-```
-/**
- * KundenverwaltungDialog — pre-generated create/edit dialog for Kundenverwaltung.
- *
- * Props: open, onClose, onSubmit(fields) => Promise<void>, defaultValues?,
- * recordId? (pass when EDITING — enables the attachments section),
- * enablePhotoScan?, enablePhotoLocation?.
- *
- * defaultValues is SHAPE-TOLERANT and its prop type is the EXPORTED
- * KundenverwaltungDialogDefaults — NOT the entity field type: lookup fields accept
- * the bare KEY string (or LookupValue), applookup fields the bare record id
- * (or record URL); the dialog normalizes. Type prefill STATE with the export:
- *  ❌ useState<Partial<Kundenverwaltung['fields']>>({ … })   // LookupValue fields reject string prefills (TS2322)
- *  ✓ useState<KundenverwaltungDialogDefaults | undefined>(undefined)
- */
-```
-
-### src/components/dialogs/RechnungsverwaltungDialog.tsx
-```
-/**
- * RechnungsverwaltungDialog — pre-generated create/edit dialog for Rechnungsverwaltung.
- *
- * Props: open, onClose, onSubmit(fields) => Promise<void>, defaultValues?,
- * recordId? (pass when EDITING — enables the attachments section),
- * kundenverwaltungList (full hook array — resolves the Kundenverwaltung applookup),
- * auftragsverwaltungList (full hook array — resolves the Auftragsverwaltung applookup),
- * enablePhotoScan?, enablePhotoLocation?.
- *
- * defaultValues is SHAPE-TOLERANT and its prop type is the EXPORTED
- * RechnungsverwaltungDialogDefaults — NOT the entity field type: lookup fields accept
- * the bare KEY string (or LookupValue), applookup fields the bare record id
- * (or record URL); the dialog normalizes. Type prefill STATE with the export:
- *  ❌ useState<Partial<Rechnungsverwaltung['fields']>>({ … })   // LookupValue fields reject string prefills (TS2322)
- *  ✓ useState<RechnungsverwaltungDialogDefaults | undefined>(undefined)
- */
-```
-
-## Per-entity detail blocks (full contents — compose these in every RecordOverlay body)
-
-## src/components/details/AuftragsverwaltungDetails.tsx
-```
-import type { Auftragsverwaltung, Fahrzeugverwaltung, Kundenverwaltung, Rechnungsverwaltung } from '@/types/app';
-import { APP_IDS } from '@/types/app';
-import { extractRecordId } from '@/services/livingAppsService';
-import {
-  RecordSection, RecordField, RecordRelation, RecordAttachments,
-} from '@/components/widgets/RecordView';
-import { SatelliteSection } from '@/components/SatelliteSection';
-
-export interface AuftragsverwaltungDetailsProps {
-  /** Der Record — enriched oder roh; alle Felder werden hier gerendert. */
-  record: Auftragsverwaltung;
-  /** N:1-Ziel „Fahrzeugverwaltung": volle Liste (Hook-Array) — der Block löst Name + Schlüsselfelder selbst auf. */
-  fahrzeugverwaltungList: Fahrzeugverwaltung[];
-  /** Klick auf die Fahrzeugverwaltung-Relation → overlay.push auf dessen Detail. */
-  onOpenFahrzeugverwaltung?: (record: Fahrzeugverwaltung) => void;
-  /** N:1-Ziel „Kundenverwaltung": volle Liste (Hook-Array) — der Block löst Name + Schlüsselfelder selbst auf. */
-  kundenverwaltungList: Kundenverwaltung[];
-  /** Klick auf die Kundenverwaltung-Relation → overlay.push auf dessen Detail. */
-  onOpenKundenverwaltung?: (record: Kundenverwaltung) => void;
-  /** 1:N „Rechnungsverwaltung": VOLLE Liste — der Block filtert auf diesen Record. */
-  rechnungsverwaltungList: Rechnungsverwaltung[];
-  /** Zeilen-Klick → overlay.push auf das Rechnungsverwaltung-Detail (nie der Edit-Dialog). */
-  onOpenRechnungsverwaltung: (record: Rechnungsverwaltung) => void;
-  /** Kontextuelles „+": öffnet den Rechnungsverwaltung-Dialog mit diesem Record vorgesetzt. */
-  onAddRechnungsverwaltung: () => void;
-}
-
-export function AuftragsverwaltungDetails({
-  record,
-  fahrzeugverwaltungList,
-  onOpenFahrzeugverwaltung,
-  kundenverwaltungList,
-  onOpenKundenverwaltung,
-  rechnungsverwaltungList,
-  onOpenRechnungsverwaltung,
-  onAddRechnungsverwaltung,
-}: AuftragsverwaltungDetailsProps) {
-  const fahrzeugTarget = fahrzeugverwaltungList.find(r => r.record_id === extractRecordId(record.fields.fahrzeug));
-  const kundeTarget = kundenverwaltungList.find(r => r.record_id === extractRecordId(record.fields.kunde));
-  return (
-    <>
-      <RecordSection title="Details" cols={2}>
-        <RecordField label="Auftragsnummer" value={record.fields.auftragsnummer} format="text" />
-        <RecordField label="Auftragstyp" value={record.fields.auftragstyp} format="pill" />
-        <RecordField label="Arbeitsbeschreibung" value={record.fields.arbeitsbeschreibung} format="longtext" className="md:col-span-2" />
-        <RecordField label="Wunschtermin" value={record.fields.wunschtermin} format="datetime" />
-        <RecordField label="Status" value={record.fields.status} format="pill" />
-        <RecordField label="Priorität" value={record.fields.prioritaet} format="pill" />
-        <RecordField label="Geschätzter Preis (€)" value={record.fields.geschaetzter_preis} format="text" />
-        <RecordField label="Interne Notizen" value={record.fields.auftrag_notizen} format="longtext" className="md:col-span-2" />
-      </RecordSection>
-
-      {/* N:1 — verknüpfte Records: IMMER klickbar, nie eine Text-Sackgasse. */}
-      <RecordSection title="Verknüpft" cols={2}>
-        <RecordRelation
-          label="Fahrzeug"
-          name={fahrzeugTarget?.fields.kennzeichen ?? '—'}
-          meta={[fahrzeugTarget?.fields.marke, fahrzeugTarget?.fields.modell].filter(Boolean).join(' · ') || undefined}
-          onClick={fahrzeugTarget && onOpenFahrzeugverwaltung ? () => onOpenFahrzeugverwaltung!(fahrzeugTarget!) : undefined}
-        />
-        <RecordRelation
-          label="Kunde"
-          name={kundeTarget?.fields.vorname ?? '—'}
-          meta={[kundeTarget?.fields.telefon, kundeTarget?.fields.email].filter(Boolean).join(' · ') || undefined}
-          onClick={kundeTarget && onOpenKundenverwaltung ? () => onOpenKundenverwaltung!(kundeTarget!) : undefined}
-        />
-      </RecordSection>
-
-      <SatelliteSection
-        title="Rechnungsverwaltung"
-        items={rechnungsverwaltungList.filter(r => extractRecordId(r.fields.auftrag) === record.record_id)}
-        map={r => ({ name: r.fields.rechnungsnummer ?? 'Rechnungsverwaltung', meta: r.fields.rechnungsdatum })}
-        onOpen={onOpenRechnungsverwaltung}
-        onAdd={onAddRechnungsverwaltung}
-        getKey={r => r.record_id}
-      />
-
-      <RecordAttachments appId={APP_IDS.AUFTRAGSVERWALTUNG} recordId={record.record_id} />
-    </>
-  );
-}
-
-```
-
-## src/components/details/FahrzeugverwaltungDetails.tsx
-```
-import type { Fahrzeugverwaltung, Kundenverwaltung, Auftragsverwaltung } from '@/types/app';
-import { APP_IDS } from '@/types/app';
-import { extractRecordId } from '@/services/livingAppsService';
-import {
-  RecordSection, RecordField, RecordRelation, RecordAttachments,
-} from '@/components/widgets/RecordView';
-import { SatelliteSection } from '@/components/SatelliteSection';
-
-export interface FahrzeugverwaltungDetailsProps {
-  /** Der Record — enriched oder roh; alle Felder werden hier gerendert. */
-  record: Fahrzeugverwaltung;
-  /** N:1-Ziel „Kundenverwaltung": volle Liste (Hook-Array) — der Block löst Name + Schlüsselfelder selbst auf. */
-  kundenverwaltungList: Kundenverwaltung[];
-  /** Klick auf die Kundenverwaltung-Relation → overlay.push auf dessen Detail. */
-  onOpenKundenverwaltung?: (record: Kundenverwaltung) => void;
-  /** 1:N „Auftragsverwaltung": VOLLE Liste — der Block filtert auf diesen Record. */
-  auftragsverwaltungList: Auftragsverwaltung[];
-  /** Zeilen-Klick → overlay.push auf das Auftragsverwaltung-Detail (nie der Edit-Dialog). */
-  onOpenAuftragsverwaltung: (record: Auftragsverwaltung) => void;
-  /** Kontextuelles „+": öffnet den Auftragsverwaltung-Dialog mit diesem Record vorgesetzt. */
-  onAddAuftragsverwaltung: () => void;
-}
-
-export function FahrzeugverwaltungDetails({
-  record,
-  kundenverwaltungList,
-  onOpenKundenverwaltung,
-  auftragsverwaltungList,
-  onOpenAuftragsverwaltung,
-  onAddAuftragsverwaltung,
-}: FahrzeugverwaltungDetailsProps) {
-  const kundeTarget = kundenverwaltungList.find(r => r.record_id === extractRecordId(record.fields.kunde));
-  return (
-    <>
-      <RecordSection title="Details" cols={2}>
-        <RecordField label="Kennzeichen" value={record.fields.kennzeichen} format="text" />
-        <RecordField label="Marke" value={record.fields.marke} format="text" />
-        <RecordField label="Modell" value={record.fields.modell} format="text" />
-        <RecordField label="Baujahr" value={record.fields.baujahr} format="text" />
-        <RecordField label="Fahrzeugidentifikationsnummer (FIN)" value={record.fields.fin} format="text" />
-        <RecordField label="Kilometerstand (km)" value={record.fields.kilometerstand} format="text" />
-        <RecordField label="Kraftstoffart" value={record.fields.kraftstoff} format="pill" />
-        <RecordField label="Notizen zum Fahrzeug" value={record.fields.fahrzeug_notizen} format="longtext" className="md:col-span-2" />
-      </RecordSection>
-
-      {/* N:1 — verknüpfte Records: IMMER klickbar, nie eine Text-Sackgasse. */}
-      <RecordSection title="Verknüpft" cols={1}>
-        <RecordRelation
-          label="Kunde"
-          name={kundeTarget?.fields.vorname ?? '—'}
-          meta={[kundeTarget?.fields.telefon, kundeTarget?.fields.email].filter(Boolean).join(' · ') || undefined}
-          onClick={kundeTarget && onOpenKundenverwaltung ? () => onOpenKundenverwaltung!(kundeTarget!) : undefined}
-        />
-      </RecordSection>
-
-      <SatelliteSection
-        title="Auftragsverwaltung"
-        items={auftragsverwaltungList.filter(r => extractRecordId(r.fields.fahrzeug) === record.record_id)}
-        map={r => ({ name: r.fields.auftragsnummer ?? 'Auftragsverwaltung', meta: r.fields.wunschtermin })}
-        onOpen={onOpenAuftragsverwaltung}
-        onAdd={onAddAuftragsverwaltung}
-        getKey={r => r.record_id}
-      />
-
-      <RecordAttachments appId={APP_IDS.FAHRZEUGVERWALTUNG} recordId={record.record_id} />
-    </>
-  );
-}
-
-```
-
-## src/components/details/KundenverwaltungDetails.tsx
-```
-import type { Kundenverwaltung, Fahrzeugverwaltung, Auftragsverwaltung, Rechnungsverwaltung } from '@/types/app';
-import { APP_IDS } from '@/types/app';
-import { extractRecordId } from '@/services/livingAppsService';
-import {
-  RecordSection, RecordField, RecordRelation, RecordAttachments,
-} from '@/components/widgets/RecordView';
-import { SatelliteSection } from '@/components/SatelliteSection';
-
-export interface KundenverwaltungDetailsProps {
-  /** Der Record — enriched oder roh; alle Felder werden hier gerendert. */
-  record: Kundenverwaltung;
-  /** 1:N „Fahrzeugverwaltung": VOLLE Liste — der Block filtert auf diesen Record. */
-  fahrzeugverwaltungList: Fahrzeugverwaltung[];
-  /** Zeilen-Klick → overlay.push auf das Fahrzeugverwaltung-Detail (nie der Edit-Dialog). */
-  onOpenFahrzeugverwaltung: (record: Fahrzeugverwaltung) => void;
-  /** Kontextuelles „+": öffnet den Fahrzeugverwaltung-Dialog mit diesem Record vorgesetzt. */
-  onAddFahrzeugverwaltung: () => void;
-  /** 1:N „Auftragsverwaltung": VOLLE Liste — der Block filtert auf diesen Record. */
-  auftragsverwaltungList: Auftragsverwaltung[];
-  /** Zeilen-Klick → overlay.push auf das Auftragsverwaltung-Detail (nie der Edit-Dialog). */
-  onOpenAuftragsverwaltung: (record: Auftragsverwaltung) => void;
-  /** Kontextuelles „+": öffnet den Auftragsverwaltung-Dialog mit diesem Record vorgesetzt. */
-  onAddAuftragsverwaltung: () => void;
-  /** 1:N „Rechnungsverwaltung": VOLLE Liste — der Block filtert auf diesen Record. */
-  rechnungsverwaltungList: Rechnungsverwaltung[];
-  /** Zeilen-Klick → overlay.push auf das Rechnungsverwaltung-Detail (nie der Edit-Dialog). */
-  onOpenRechnungsverwaltung: (record: Rechnungsverwaltung) => void;
-  /** Kontextuelles „+": öffnet den Rechnungsverwaltung-Dialog mit diesem Record vorgesetzt. */
-  onAddRechnungsverwaltung: () => void;
-}
-
-export function KundenverwaltungDetails({
-  record,
-  fahrzeugverwaltungList,
-  onOpenFahrzeugverwaltung,
-  onAddFahrzeugverwaltung,
-  auftragsverwaltungList,
-  onOpenAuftragsverwaltung,
-  onAddAuftragsverwaltung,
-  rechnungsverwaltungList,
-  onOpenRechnungsverwaltung,
-  onAddRechnungsverwaltung,
-}: KundenverwaltungDetailsProps) {
-  return (
-    <>
-      <RecordSection title="Details" cols={2}>
-        <RecordField label="Vorname" value={record.fields.vorname} format="text" />
-        <RecordField label="Nachname" value={record.fields.nachname} format="text" />
-        <RecordField label="Telefonnummer" value={record.fields.telefon} format="text" />
-        <RecordField label="E-Mail-Adresse" value={record.fields.email} format="email" />
-        <RecordField label="Straße" value={record.fields.strasse} format="text" />
-        <RecordField label="Hausnummer" value={record.fields.hausnummer} format="text" />
-        <RecordField label="Postleitzahl" value={record.fields.plz} format="text" />
-        <RecordField label="Ort" value={record.fields.ort} format="text" />
-        <RecordField label="Notizen" value={record.fields.notizen} format="longtext" className="md:col-span-2" />
-      </RecordSection>
-
-      <SatelliteSection
-        title="Fahrzeugverwaltung"
-        items={fahrzeugverwaltungList.filter(r => extractRecordId(r.fields.kunde) === record.record_id)}
-        map={r => ({ name: r.fields.kennzeichen ?? 'Fahrzeugverwaltung', meta: undefined })}
-        onOpen={onOpenFahrzeugverwaltung}
-        onAdd={onAddFahrzeugverwaltung}
-        getKey={r => r.record_id}
-      />
-
-      <SatelliteSection
-        title="Auftragsverwaltung"
-        items={auftragsverwaltungList.filter(r => extractRecordId(r.fields.kunde) === record.record_id)}
-        map={r => ({ name: r.fields.auftragsnummer ?? 'Auftragsverwaltung', meta: r.fields.wunschtermin })}
-        onOpen={onOpenAuftragsverwaltung}
-        onAdd={onAddAuftragsverwaltung}
-        getKey={r => r.record_id}
-      />
-
-      <SatelliteSection
-        title="Rechnungsverwaltung"
-        items={rechnungsverwaltungList.filter(r => extractRecordId(r.fields.kunde) === record.record_id)}
-        map={r => ({ name: r.fields.rechnungsnummer ?? 'Rechnungsverwaltung', meta: r.fields.rechnungsdatum })}
-        onOpen={onOpenRechnungsverwaltung}
-        onAdd={onAddRechnungsverwaltung}
-        getKey={r => r.record_id}
-      />
-
-      <RecordAttachments appId={APP_IDS.KUNDENVERWALTUNG} recordId={record.record_id} />
-    </>
-  );
-}
-
-```
-
-## src/components/details/RechnungsverwaltungDetails.tsx
-```
-import type { Rechnungsverwaltung, Kundenverwaltung, Auftragsverwaltung } from '@/types/app';
-import { APP_IDS } from '@/types/app';
-import { extractRecordId } from '@/services/livingAppsService';
-import {
-  RecordSection, RecordField, RecordRelation, RecordAttachments,
-} from '@/components/widgets/RecordView';
-import { MediaThumbnail } from '@/components/widgets/MediaViewer';
-
-export interface RechnungsverwaltungDetailsProps {
-  /** Der Record — enriched oder roh; alle Felder werden hier gerendert. */
-  record: Rechnungsverwaltung;
-  /** N:1-Ziel „Kundenverwaltung": volle Liste (Hook-Array) — der Block löst Name + Schlüsselfelder selbst auf. */
-  kundenverwaltungList: Kundenverwaltung[];
-  /** Klick auf die Kundenverwaltung-Relation → overlay.push auf dessen Detail. */
-  onOpenKundenverwaltung?: (record: Kundenverwaltung) => void;
-  /** N:1-Ziel „Auftragsverwaltung": volle Liste (Hook-Array) — der Block löst Name + Schlüsselfelder selbst auf. */
-  auftragsverwaltungList: Auftragsverwaltung[];
-  /** Klick auf die Auftragsverwaltung-Relation → overlay.push auf dessen Detail. */
-  onOpenAuftragsverwaltung?: (record: Auftragsverwaltung) => void;
-}
-
-export function RechnungsverwaltungDetails({
-  record,
-  kundenverwaltungList,
-  onOpenKundenverwaltung,
-  auftragsverwaltungList,
-  onOpenAuftragsverwaltung,
-}: RechnungsverwaltungDetailsProps) {
-  const kundeTarget = kundenverwaltungList.find(r => r.record_id === extractRecordId(record.fields.kunde));
-  const auftragTarget = auftragsverwaltungList.find(r => r.record_id === extractRecordId(record.fields.auftrag));
-  return (
-    <>
-      <RecordSection title="Details" cols={2}>
-        <RecordField label="Rechnungsnummer" value={record.fields.rechnungsnummer} format="text" />
-        <RecordField label="Rechnungsdatum" value={record.fields.rechnungsdatum} format="date" />
-        <RecordField label="Nettobetrag (€)" value={record.fields.nettobetrag} format="text" />
-        <RecordField label="Mehrwertsteuersatz" value={record.fields.mwst_satz} format="pill" />
-        <RecordField label="Mehrwertsteuerbetrag (€)" value={record.fields.mwst_betrag} format="text" />
-        <RecordField label="Gesamtbetrag (€)" value={record.fields.gesamtbetrag} format="text" />
-        <RecordField label="Zahlungsstatus" value={record.fields.zahlungsstatus} format="pill" />
-        <RecordField label="Zahlungsdatum" value={record.fields.zahlungsdatum} format="date" />
-        <RecordField label="Zahlungsart" value={record.fields.zahlungsart} format="pill" />
-        <RecordField label="Rechnungs-PDF" className="md:col-span-2">
-          {record.fields.rechnung_pdf ? (
-            <MediaThumbnail src={record.fields.rechnung_pdf as string} fit="contain" className="max-h-64 w-full rounded-lg" />
-          ) : '—'}
-        </RecordField>
-        <RecordField label="Interne Notizen" value={record.fields.rechnung_notizen} format="longtext" className="md:col-span-2" />
-        <RecordField label="Fälligkeitsdatum" value={record.fields.faelligkeitsdatum} format="date" />
-      </RecordSection>
-
-      {/* N:1 — verknüpfte Records: IMMER klickbar, nie eine Text-Sackgasse. */}
-      <RecordSection title="Verknüpft" cols={2}>
-        <RecordRelation
-          label="Kunde"
-          name={kundeTarget?.fields.vorname ?? '—'}
-          meta={[kundeTarget?.fields.telefon, kundeTarget?.fields.email].filter(Boolean).join(' · ') || undefined}
-          onClick={kundeTarget && onOpenKundenverwaltung ? () => onOpenKundenverwaltung!(kundeTarget!) : undefined}
-        />
-        <RecordRelation
-          label="Zugehöriger Auftrag"
-          name={auftragTarget?.fields.auftragsnummer ?? '—'}
-          meta={undefined}
-          onClick={auftragTarget && onOpenAuftragsverwaltung ? () => onOpenAuftragsverwaltung!(auftragTarget!) : undefined}
-        />
-      </RecordSection>
-
-      <RecordAttachments appId={APP_IDS.RECHNUNGSVERWALTUNG} recordId={record.record_id} />
-    </>
-  );
-}
-
 ```

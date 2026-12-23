@@ -1,6 +1,5 @@
 import { useState, useMemo, useCallback } from 'react';
 import { format, parseISO, isBefore, startOfDay } from 'date-fns';
-import { de } from 'date-fns/locale';
 import { useDashboardData } from '@/hooks/useDashboardData';
 import { enrichFahrzeugverwaltung, enrichAuftragsverwaltung, enrichRechnungsverwaltung } from '@/lib/enrich';
 import type { EnrichedAuftragsverwaltung, EnrichedRechnungsverwaltung } from '@/types/enriched';
@@ -42,6 +41,7 @@ import {
   IconPlus,
   IconStarFilled,
 } from '@tabler/icons-react';
+import { dateFnsLocale, tx } from '@/i18n';
 
 // ─── overlay item union ───────────────────────────────────────────────────────
 type OverlayItem =
@@ -95,7 +95,7 @@ export default function DashboardOverview() {
       fahrzeug: selectedFahrzeugId,
       kunde: kundeId ?? undefined,
       auftragstyp: 'jahresinspektion',
-      arbeitsbeschreibung: 'Jahresinspektion nach Herstellervorgabe',
+      arbeitsbeschreibung: tx('Jahresinspektion nach Herstellervorgabe'),
       status: 'offen',
     });
     setEditingAuftrag(undefined);
@@ -111,7 +111,7 @@ export default function DashboardOverview() {
       null;
     if (!nextKey) return;
     const nextLabel =
-      nextKey === 'in_bearbeitung' ? 'In Bearbeitung' : 'Abgeschlossen';
+      nextKey === 'in_bearbeitung' ? tx('In Bearbeitung') : tx('Abgeschlossen');
     const prevKey = currentKey;
     const prevLabel = auftrag.fields.status?.label ?? prevKey;
 
@@ -127,7 +127,7 @@ export default function DashboardOverview() {
       fetchAll();
     });
 
-    undoToast(`Auftrag ${auftrag.fields.auftragsnummer ?? ''} → ${nextLabel}`, () => {
+    undoToast(tx`Auftrag ${auftrag.fields.auftragsnummer ?? ''} → ${nextLabel}`, () => {
       setAuftragsverwaltung(prev =>
         prev.map(a => a.record_id === auftrag.record_id
           ? { ...a, fields: { ...a.fields, status: { key: prevKey!, label: prevLabel! } } }
@@ -143,7 +143,7 @@ export default function DashboardOverview() {
     const prevStatus = rechnung.fields.zahlungsstatus;
     setRechnungsverwaltung(prev =>
       prev.map(r => r.record_id === rechnung.record_id
-        ? { ...r, fields: { ...r.fields, zahlungsstatus: { key: 'bezahlt', label: 'Bezahlt' } } }
+        ? { ...r, fields: { ...r.fields, zahlungsstatus: { key: 'bezahlt', label: tx('Bezahlt') } } }
         : r
       )
     );
@@ -152,7 +152,7 @@ export default function DashboardOverview() {
       zahlungsdatum: format(clock, 'yyyy-MM-dd'),
     }).catch(() => fetchAll());
 
-    undoToast(`Rechnung ${rechnung.fields.rechnungsnummer ?? ''} als bezahlt markiert`, () => {
+    undoToast(tx`Rechnung ${rechnung.fields.rechnungsnummer ?? ''} als bezahlt markiert`, () => {
       setRechnungsverwaltung(prev =>
         prev.map(r => r.record_id === rechnung.record_id
           ? { ...r, fields: { ...r.fields, zahlungsstatus: prevStatus } }
@@ -171,7 +171,7 @@ export default function DashboardOverview() {
     if (!auftrag) return;
     const columnLabels: Record<string, string> = {
       offen: 'Offen',
-      in_bearbeitung: 'In Bearbeitung',
+      in_bearbeitung: tx('In Bearbeitung'),
       abgeschlossen: 'Abgeschlossen',
       storniert: 'Storniert',
     };
@@ -188,7 +188,7 @@ export default function DashboardOverview() {
     LivingAppsService.updateAuftragsverwaltungEntry(cardId, { status: newColumn }).catch(() => fetchAll());
 
     undoToast(
-      `${auftrag.fields.auftragsnummer ?? 'Auftrag'} → ${columnLabels[newColumn] ?? newColumn}`,
+      `${auftrag.fields.auftragsnummer ?? tx('Auftrag')} → ${columnLabels[newColumn] ?? newColumn}`,
       () => {
         setAuftragsverwaltung(prev =>
           prev.map(a => a.record_id === cardId
@@ -238,24 +238,24 @@ export default function DashboardOverview() {
 
   const contextLine = (() => {
     if (offeneAuftraege.length === 0 && ueberfaelligeRechnungen.length === 0) {
-      return 'Alles erledigt — keine offenen Aufträge oder Mahnungen.';
+      return tx('Alles erledigt — keine offenen Aufträge oder Mahnungen.');
     }
     const parts: string[] = [];
     if (offeneAuftraege.length > 0) {
       const namen_ = namen(offeneAuftraege.map(a => a.kundeName).filter(Boolean));
-      parts.push(`${offeneAuftraege.length} offene Aufträge (${namen_})`);
+      parts.push(tx`${offeneAuftraege.length} offene Aufträge (${namen_})`);
     }
     if (ueberfaelligeRechnungen.length > 0) {
       const namen_ = namen(ueberfaelligeRechnungen.map(r => r.kundeName).filter(Boolean));
-      parts.push(`${ueberfaelligeRechnungen.length} überfällige Rechnung${ueberfaelligeRechnungen.length > 1 ? 'en' : ''} (${namen_})`);
+      parts.push(tx`${ueberfaelligeRechnungen.length} überfällige Rechnung${ueberfaelligeRechnungen.length > 1 ? 'en' : ''} (${namen_})`);
     }
     if (naechsterTermin) {
       const wann = (() => {
         try {
-          return format(parseISO(naechsterTermin.fields.wunschtermin!), 'EEE HH:mm', { locale: de });
+          return format(parseISO(naechsterTermin.fields.wunschtermin!), 'EEE HH:mm', { locale: dateFnsLocale() });
         } catch { return ''; }
       })();
-      if (wann) parts.push(`nächster Termin ${wann} · ${naechsterTermin.fahrzeugName || naechsterTermin.kundeName}`);
+      if (wann) parts.push(tx`nächster Termin ${wann} · ${naechsterTermin.fahrzeugName || naechsterTermin.kundeName}`);
     }
     return parts.join(' · ');
   })();
@@ -291,7 +291,7 @@ export default function DashboardOverview() {
           {a.fields.wunschtermin && (
             <span>
               {(() => {
-                try { return format(parseISO(a.fields.wunschtermin), 'dd.MM. HH:mm', { locale: de }); }
+                try { return format(parseISO(a.fields.wunschtermin), 'dd.MM. HH:mm', { locale: dateFnsLocale() }); }
                 catch { return a.fields.wunschtermin; }
               })()}
             </span>
@@ -315,13 +315,13 @@ export default function DashboardOverview() {
       secondLine: (
         <>
           <span className="font-medium text-destructive">
-            Überfällig {days > 0 ? `seit ${days} Tag${days > 1 ? 'en' : ''}` : 'heute'}
+            {tx('Überfällig')} {days > 0 ? tx`seit ${days} Tag${days > 1 ? 'en' : ''}` : 'heute'}
           </span>
           <span className="text-muted-foreground"> · {formatCurrency(r.fields.gesamtbetrag)} · {r.fields.rechnungsnummer}</span>
         </>
       ),
       action: {
-        label: '✓ Bezahlt',
+        label: tx('✓ Bezahlt'),
         onClick: () => markRechnungBezahlt(r),
       },
     };
@@ -343,7 +343,7 @@ export default function DashboardOverview() {
             className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-primary text-primary-foreground text-sm font-medium hover:bg-primary/90 transition-colors shrink-0"
           >
             <IconPlus size={16} className="shrink-0" />
-            Neuer Auftrag
+            {tx('Neuer Auftrag')}
           </button>
         </div>
       </div>
@@ -354,39 +354,39 @@ export default function DashboardOverview() {
           <HeroBanner
             icon={<IconAlertTriangle size={18} />}
             action={{
-              label: 'Als bezahlt markieren',
+              label: tx('Als bezahlt markieren'),
               onClick: () => markRechnungBezahlt(ueberfaelligeRechnungen[0]),
             }}
           >
             <b>{namen(ueberfaelligeRechnungen.map(r => r.kundeName).filter(Boolean))}</b>
             {ueberfaelligeRechnungen.length === 1
-              ? ` — Rechnung ${ueberfaelligeRechnungen[0].fields.rechnungsnummer ?? ''} über ${formatCurrency(ueberfaelligeRechnungen[0].fields.gesamtbetrag)} ist überfällig (fällig ${formatDate(ueberfaelligeRechnungen[0].fields.faelligkeitsdatum)}).`
-              : ` — ${ueberfaelligeRechnungen.length} Rechnungen überfällig. Älteste: ${formatDate(ueberfaelligeRechnungen[0].fields.faelligkeitsdatum)}.`
+              ? tx` — Rechnung ${ueberfaelligeRechnungen[0].fields.rechnungsnummer ?? ''} über ${formatCurrency(ueberfaelligeRechnungen[0].fields.gesamtbetrag)} ist überfällig (fällig ${formatDate(ueberfaelligeRechnungen[0].fields.faelligkeitsdatum)}).`
+              : tx` — ${ueberfaelligeRechnungen.length} Rechnungen überfällig. Älteste: ${formatDate(ueberfaelligeRechnungen[0].fields.faelligkeitsdatum)}.`
             }
           </HeroBanner>
         ) : undefined}
         kpis={
           <StatStrip>
             <StatStripItem
-              title="Offen"
+              title={tx('Offen')}
               value={offenCount}
               icon={<IconTool size={16} />}
               tone={offenCount > 0 ? 'warning' : 'default'}
             />
             <StatStripItem
-              title="In Bearbeitung"
+              title={tx('In Bearbeitung')}
               value={inBearbeitungCount}
               icon={<IconTool size={16} />}
               tone={inBearbeitungCount > 0 ? 'primary' : 'default'}
             />
             <StatStripItem
-              title="Heute abgeschlossen"
+              title={tx('Heute abgeschlossen')}
               value={abgeschlossenHeute}
               icon={<IconTool size={16} />}
               tone={abgeschlossenHeute > 0 ? 'success' : 'default'}
             />
             <StatStripItem
-              title="Offene Mahnungen"
+              title={tx('Offene Mahnungen')}
               value={ueberfaelligeRechnungen.length}
               icon={<IconFileInvoice size={16} />}
               tone={ueberfaelligeRechnungen.length > 0 ? 'destructive' : 'default'}
@@ -414,16 +414,16 @@ export default function DashboardOverview() {
           <>
             {/* Überfällige Rechnungen */}
             <WorkList
-              title="Überfällige Rechnungen"
+              title={tx('Überfällige Rechnungen')}
               items={ueberfaelligItems}
               onItemClick={id => {
                 const r = enrichedRechnungsverwaltung.find(r => r.record_id === id);
                 if (r) overlay.replace({ type: 'rechnung', record: r });
               }}
               empty={{
-                text: 'Alle Rechnungen bezahlt — keine Mahnungen',
+                text: tx('Alle Rechnungen bezahlt — keine Mahnungen'),
                 action: {
-                  label: 'Neue Rechnung',
+                  label: tx('Neue Rechnung'),
                   onClick: () => { setRechnungDefaults(undefined); setEditingRechnung(undefined); setRechnungDialogOpen(true); },
                 },
               }}
@@ -433,17 +433,17 @@ export default function DashboardOverview() {
             <div className="rounded-xl border bg-card p-4 space-y-3">
               <div className="flex items-center gap-2">
                 <IconStarFilled size={16} className="text-primary shrink-0" />
-                <h3 className="font-semibold text-sm text-foreground">Jahresinspektion anlegen</h3>
+                <h3 className="font-semibold text-sm text-foreground">{tx('Jahresinspektion anlegen')}</h3>
               </div>
               <p className="text-xs text-muted-foreground">
-                Fahrzeug wählen — Auftrag mit Arbeitsbeschreibung wird automatisch vorausgefüllt.
+                {tx('Fahrzeug wählen — Auftrag mit Arbeitsbeschreibung wird automatisch vorausgefüllt.')}
               </p>
               <select
                 value={selectedFahrzeugId}
                 onChange={e => setSelectedFahrzeugId(e.target.value)}
                 className="w-full rounded-md border border-input bg-background px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-ring"
               >
-                <option value="">Fahrzeug auswählen …</option>
+                <option value="">{tx('Fahrzeug auswählen …')}</option>
                 {enrichedFahrzeugverwaltung
                   .sort((a, b) => (a.fields.kennzeichen ?? '').localeCompare(b.fields.kennzeichen ?? ''))
                   .map(f => (
@@ -459,7 +459,7 @@ export default function DashboardOverview() {
                 className="w-full inline-flex items-center justify-center gap-2 px-3 py-2 rounded-md bg-primary text-primary-foreground text-sm font-medium hover:bg-primary/90 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 <IconPlus size={16} className="shrink-0" />
-                Jahresinspektion erstellen
+                {tx('Jahresinspektion erstellen')}
               </button>
             </div>
           </>
@@ -475,7 +475,7 @@ export default function DashboardOverview() {
             return (
               <>
                 <RecordHeader
-                  title={a.fields.auftragsnummer ?? 'Auftrag'}
+                  title={a.fields.auftragsnummer ?? tx('Auftrag')}
                   subtitle={`${a.fahrzeugName || '—'} · ${a.kundeName || '—'}`}
                   badges={
                     <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium ${
@@ -521,7 +521,7 @@ export default function DashboardOverview() {
             return (
               <>
                 <RecordHeader
-                  title={r.fields.rechnungsnummer ?? 'Rechnung'}
+                  title={r.fields.rechnungsnummer ?? tx('Rechnung')}
                   subtitle={`${r.kundeName || '—'} · ${formatCurrency(r.fields.gesamtbetrag)}`}
                   badges={
                     <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium ${
@@ -553,7 +553,7 @@ export default function DashboardOverview() {
             return (
               <>
                 <RecordHeader
-                  title={f.fields.kennzeichen ?? 'Fahrzeug'}
+                  title={f.fields.kennzeichen ?? tx('Fahrzeug')}
                   subtitle={`${f.fields.marke ?? ''} ${f.fields.modell ?? ''} · ${enriched.kundeName || '—'}`}
                 />
                 <FahrzeugverwaltungDetails
@@ -584,7 +584,7 @@ export default function DashboardOverview() {
             return (
               <>
                 <RecordHeader
-                  title={`${k.fields.vorname ?? ''} ${k.fields.nachname ?? ''}`.trim() || 'Kunde'}
+                  title={`${k.fields.vorname ?? ''} ${k.fields.nachname ?? ''}`.trim() || tx('Kunde')}
                   subtitle={k.fields.telefon ?? k.fields.email ?? undefined}
                 />
                 <KundenverwaltungDetails
@@ -650,17 +650,17 @@ export default function DashboardOverview() {
             const a = top.record;
             const statusKey = a.fields.status?.key;
             if (statusKey === 'offen') {
-              return { label: 'In Bearbeitung nehmen', onClick: () => advanceAuftragStatus(a) };
+              return { label: tx('In Bearbeitung nehmen'), onClick: () => advanceAuftragStatus(a) };
             }
             if (statusKey === 'in_bearbeitung') {
-              return { label: 'Als abgeschlossen markieren', onClick: () => advanceAuftragStatus(a) };
+              return { label: tx('Als abgeschlossen markieren'), onClick: () => advanceAuftragStatus(a) };
             }
           }
           if (top.type === 'rechnung') {
             const r = top.record;
             const status = r.fields.zahlungsstatus?.key;
             if (status === 'offen' || status === 'ueberfaellig' || status === 'teilbezahlt') {
-              return { label: '✓ Als bezahlt markieren', onClick: () => markRechnungBezahlt(r) };
+              return { label: tx('✓ Als bezahlt markieren'), onClick: () => markRechnungBezahlt(r) };
             }
           }
           return undefined;

@@ -15,7 +15,7 @@
  *  ✓ useState<RechnungsverwaltungDialogDefaults | undefined>(undefined)
  */
 import { useState, useEffect, useMemo, useRef, useCallback } from 'react';
-import type { Rechnungsverwaltung, Kundenverwaltung, Auftragsverwaltung, LookupValue } from '@/types/app';
+import type { Rechnungsverwaltung, Kundenverwaltung, Auftragsverwaltung, LookupValue, CreateRechnungsverwaltung } from '@/types/app';
 import { APP_IDS, LOOKUP_OPTIONS } from '@/types/app';
 import { extractRecordId, createRecordUrl, cleanFieldsForApi, uploadFile, getUserProfile, LivingAppsService } from '@/services/livingAppsService';
 import {
@@ -26,9 +26,12 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import type { ComputedContext } from '@/config/form-enhancements/types';
-import { applyFieldOrder, flattenFieldOrder, applyDefaults, evalComputed, numberInputProps, clampNumberValue, classifyComputed, extractApplookupRefs, mergeApplookupRefs, resolveApplookupRef } from '@/config/form-enhancements/types';
+import { applyFieldOrder, flattenFieldOrder, applyDefaults, evalComputed, numberInputProps, clampNumberValue, classifyComputed, extractApplookupRefs, mergeApplookupRefs, resolveApplookupRef, dialogLabel, dropHidden } from '@/config/form-enhancements/types';
 import { formEnhancements, computedDeps, computedApplookupRefs } from '@/config/form-enhancements/Rechnungsverwaltung';
 import { AttachmentsSection } from '@/components/AttachmentsSection';
+import { requiredMessage } from '@/lib/journey/messages';
+import { displayNameOf } from '@/lib/journey/rules';
+import { t, appLabel, fieldLabel, lookupLabel, localeTag, CURRENCY } from '@/i18n';
 import { Textarea } from '@/components/ui/textarea';
 import { Combobox } from '@/components/Combobox';
 import { KundenverwaltungDialog } from '@/components/dialogs/KundenverwaltungDialog';
@@ -141,6 +144,9 @@ export function RechnungsverwaltungDialog({ open, onClose, onSubmit, defaultValu
     setCreateAuftragsverwaltungInitial(q);
     setCreateAuftragsverwaltungOpen(true);
   }
+  // Fields the plan assigns to a tool (empty without a plan).
+  const SYSTEM_ASSIGNED: string[] = [];
+  const PLAN_CREATE_PRESETS: Partial<CreateRechnungsverwaltung> = {};
   const [showErrors, setShowErrors] = useState(false);
   const REQUIRED_FIELDS = ['rechnungsnummer', 'rechnungsdatum', 'nettobetrag', 'mwst_satz', 'gesamtbetrag', 'zahlungsstatus', 'kunde', 'faelligkeitsdatum'] as const;
   const missingRequired = REQUIRED_FIELDS.filter(k => {
@@ -198,7 +204,7 @@ export function RechnungsverwaltungDialog({ open, onClose, onSubmit, defaultValu
 
   useEffect(() => {
     if (open) {
-      setFields(applyDefaults(normalizedDefaults ?? {}, formEnhancements.defaults) as Partial<Rechnungsverwaltung['fields']>);
+      setFields(applyDefaults({ ...(recordId ? {} : normalizeDefaults(PLAN_CREATE_PRESETS)), ...(normalizedDefaults ?? {}) }, formEnhancements.defaults) as Partial<Rechnungsverwaltung['fields']>);
       setPreview(null);
       setScanSuccess(false);
       setAiText('');
@@ -255,7 +261,7 @@ export function RechnungsverwaltungDialog({ open, onClose, onSubmit, defaultValu
       await onSubmit(clean as Rechnungsverwaltung['fields']);
       onClose();
     } catch (err) {
-      setSubmitError(err instanceof Error && err.message ? err.message : 'Speichern fehlgeschlagen.');
+      setSubmitError(err instanceof Error && err.message ? err.message : t('submit_error'));
     } finally {
       setSaving(false);
     }
@@ -299,7 +305,7 @@ export function RechnungsverwaltungDialog({ open, onClose, onSubmit, defaultValu
         }
       }
       const photoContext = contextParts.length ? contextParts.join('\n') : undefined;
-      const schema = `{\n  "rechnungsnummer": string | null, // Rechnungsnummer\n  "rechnungsdatum": string | null, // YYYY-MM-DD\n  "nettobetrag": number | null, // Nettobetrag (€)\n  "mwst_satz": LookupValue | null, // Mehrwertsteuersatz (select one key: "mwst_7" | "mwst_19" | "mwst_0") mapping: mwst_7=7 %, mwst_19=19 %, mwst_0=0 %\n  "mwst_betrag": number | null, // Mehrwertsteuerbetrag (€)\n  "gesamtbetrag": number | null, // Gesamtbetrag (€)\n  "zahlungsstatus": LookupValue | null, // Zahlungsstatus (select one key: "offen" | "bezahlt" | "ueberfaellig" | "teilbezahlt" | "storniert") mapping: offen=Offen, bezahlt=Bezahlt, ueberfaellig=Überfällig, teilbezahlt=Teilbezahlt, storniert=Storniert\n  "zahlungsdatum": string | null, // YYYY-MM-DD\n  "zahlungsart": LookupValue | null, // Zahlungsart (select one key: "bar" | "ec_karte" | "ueberweisung" | "kreditkarte") mapping: bar=Barzahlung, ec_karte=EC-Karte, ueberweisung=Überweisung, kreditkarte=Kreditkarte\n  "kunde": string | null, // Display name from Kundenverwaltung (see <available-records>)\n  "auftrag": string | null, // Display name from Auftragsverwaltung (see <available-records>)\n  "rechnung_notizen": string | null, // Interne Notizen\n  "faelligkeitsdatum": string | null, // YYYY-MM-DD\n}`;
+      const schema = `{\n  "rechnungsnummer": string | null, // Rechnungsnummer\n  "rechnungsdatum": string | null, // YYYY-MM-DD\n  "nettobetrag": number | null, // Nettobetrag (€)\n  "mwst_satz": LookupValue | null, // Mehrwertsteuersatz (select one key: "mwst_19" | "mwst_7" | "mwst_0") mapping: mwst_19=19 %, mwst_7=7 %, mwst_0=0 %\n  "mwst_betrag": number | null, // Mehrwertsteuerbetrag (€)\n  "gesamtbetrag": number | null, // Gesamtbetrag (€)\n  "zahlungsstatus": LookupValue | null, // Zahlungsstatus (select one key: "offen" | "bezahlt" | "ueberfaellig" | "teilbezahlt" | "storniert") mapping: offen=Offen, bezahlt=Bezahlt, ueberfaellig=Überfällig, teilbezahlt=Teilbezahlt, storniert=Storniert\n  "zahlungsdatum": string | null, // YYYY-MM-DD\n  "zahlungsart": LookupValue | null, // Zahlungsart (select one key: "bar" | "ec_karte" | "ueberweisung" | "kreditkarte") mapping: bar=Barzahlung, ec_karte=EC-Karte, ueberweisung=Überweisung, kreditkarte=Kreditkarte\n  "kunde": string | null, // Display name from Kundenverwaltung (see <available-records>)\n  "auftrag": string | null, // Display name from Auftragsverwaltung (see <available-records>)\n  "rechnung_notizen": string | null, // Interne Notizen\n  "faelligkeitsdatum": string | null, // YYYY-MM-DD\n}`;
       const raw = await extractFromInput<Record<string, unknown>>(schema, {
         dataUri: uri,
         userText: aiText.trim() || undefined,
@@ -343,7 +349,7 @@ export function RechnungsverwaltungDialog({ open, onClose, onSubmit, defaultValu
       setScanSuccess(true);
       setTimeout(() => setScanSuccess(false), 3000);
     } catch (err) {
-      console.error('Scan fehlgeschlagen:', err);
+      console.error(`${t('scan_error')}:`, err);
       alert(err instanceof Error ? err.message : String(err));
     } finally {
       setScanning(false);
@@ -378,74 +384,68 @@ export function RechnungsverwaltungDialog({ open, onClose, onSubmit, defaultValu
     }
   }, []);
 
-  const DIALOG_INTENT = defaultValues ? 'Rechnungsverwaltung bearbeiten' : 'Rechnungsverwaltung hinzufügen';
+  // EDIT is a record, not a prefill: openCreate(defaults) used to read „bearbeiten“
+  // (acceptance 4, L-42) because the title keyed on defaultValues
+  const DIALOG_INTENT = recordId
+    ? (formEnhancements.title?.edit ?? t('edit_entity', { entity: appLabel('rechnungsverwaltung') }))
+    : (formEnhancements.title?.create ?? t('new_entity', { entity: appLabel('rechnungsverwaltung') }));
+  // the dialog's word for a field — the config may rename it (S-3)
+  const labelFor = (k: string) => dialogLabel(formEnhancements, k, fieldLabel('rechnungsverwaltung', k));
 
   const fieldBlocks: Record<string, React.ReactNode> = {
     'rechnungsnummer': (
       <div key="rechnungsnummer" className="space-y-1.5">
-        <Label htmlFor="rechnungsnummer">Rechnungsnummer <span className="text-destructive" aria-hidden="true">*</span></Label>
+        <Label htmlFor="rechnungsnummer">{labelFor('rechnungsnummer')} <span className="text-destructive" aria-hidden="true">*</span></Label>
         <Input
           id="rechnungsnummer"
-          placeholder="z. B. RG-2026-001"
+          placeholder=""
           value={fields.rechnungsnummer ?? ''}
           onChange={e => setFields(f => ({ ...f, rechnungsnummer: e.target.value }))}
           required
         />
         {showErrors && !fields.rechnungsnummer && (
-          <p className="text-xs text-destructive mt-1">Pflichtfeld</p>
+          <p className="text-xs text-destructive mt-1" role="alert">{requiredMessage('rechnungsverwaltung', 'rechnungsnummer')}</p>
         )}
       </div>
     ),
     'rechnungsdatum': (
       <div key="rechnungsdatum" className="space-y-1.5">
-        <Label htmlFor="rechnungsdatum">Rechnungsdatum <span className="text-destructive" aria-hidden="true">*</span></Label>
+        <Label htmlFor="rechnungsdatum">{labelFor('rechnungsdatum')} <span className="text-destructive" aria-hidden="true">*</span></Label>
         <DatePicker
           id="rechnungsdatum"
-          placeholder="Wann wurde die Rechnung gestellt?"
+          placeholder=""
           mode="date"
           value={fields.rechnungsdatum ?? null}
           onChange={v => setFields(f => ({ ...f, rechnungsdatum: v ?? undefined }))}
           required
         />
         {showErrors && !fields.rechnungsdatum && (
-          <p className="text-xs text-destructive mt-1">Pflichtfeld</p>
+          <p className="text-xs text-destructive mt-1" role="alert">{requiredMessage('rechnungsverwaltung', 'rechnungsdatum')}</p>
         )}
       </div>
     ),
     'nettobetrag': (
       <div key="nettobetrag" className="space-y-1.5">
-        <Label htmlFor="nettobetrag">Nettobetrag (€) <span className="text-destructive" aria-hidden="true">*</span></Label>
+        <Label htmlFor="nettobetrag">{labelFor('nettobetrag')} <span className="text-destructive" aria-hidden="true">*</span></Label>
         <Input
           id="nettobetrag"
           type="number"
+          inputMode="decimal"
           step="any"
           {...numberInputProps(formEnhancements, 'nettobetrag')}
-          placeholder="z. B. 100,00"
+          placeholder=""
           value={fields.nettobetrag !== undefined ? fields.nettobetrag : (computedValues['nettobetrag'] ?? '')}
           onChange={e => setFields(f => ({ ...f, nettobetrag: clampNumberValue(formEnhancements, 'nettobetrag', e.target.value) }))}
         />
         {showErrors && !fields.nettobetrag && (
-          <p className="text-xs text-destructive mt-1">Pflichtfeld</p>
+          <p className="text-xs text-destructive mt-1" role="alert">{requiredMessage('rechnungsverwaltung', 'nettobetrag')}</p>
         )}
       </div>
     ),
     'mwst_satz': (
       <div key="mwst_satz" className="space-y-1.5">
-        <Label htmlFor="mwst_satz">Mehrwertsteuersatz <span className="text-destructive" aria-hidden="true">*</span></Label>
+        <Label htmlFor="mwst_satz">{labelFor('mwst_satz')} <span className="text-destructive" aria-hidden="true">*</span></Label>
         <div role="radiogroup" className="flex flex-wrap gap-1.5">
-          <button
-            type="button"
-            role="radio"
-            aria-checked={lookupKey(fields.mwst_satz) === 'mwst_7'}
-            onClick={() => setFields(f => ({ ...f, mwst_satz: (lookupKey(f.mwst_satz) === 'mwst_7' ? undefined : 'mwst_7') as any }))}
-            className={`inline-flex items-center justify-center min-h-9 max-sm:min-h-11 max-sm:px-4 rounded-full border px-3 py-1.5 text-sm font-medium transition-colors ${
-              lookupKey(fields.mwst_satz) === 'mwst_7'
-                ? 'bg-foreground text-background border-foreground'
-                : 'bg-background text-foreground border-input hover:bg-accent'
-            }`}
-          >
-            7 %
-          </button>
           <button
             type="button"
             role="radio"
@@ -457,7 +457,20 @@ export function RechnungsverwaltungDialog({ open, onClose, onSubmit, defaultValu
                 : 'bg-background text-foreground border-input hover:bg-accent'
             }`}
           >
-            19 %
+            {lookupLabel('rechnungsverwaltung', 'mwst_satz', 'mwst_19') ?? '19 %'}
+          </button>
+          <button
+            type="button"
+            role="radio"
+            aria-checked={lookupKey(fields.mwst_satz) === 'mwst_7'}
+            onClick={() => setFields(f => ({ ...f, mwst_satz: (lookupKey(f.mwst_satz) === 'mwst_7' ? undefined : 'mwst_7') as any }))}
+            className={`inline-flex items-center justify-center min-h-9 max-sm:min-h-11 max-sm:px-4 rounded-full border px-3 py-1.5 text-sm font-medium transition-colors ${
+              lookupKey(fields.mwst_satz) === 'mwst_7'
+                ? 'bg-foreground text-background border-foreground'
+                : 'bg-background text-foreground border-input hover:bg-accent'
+            }`}
+          >
+            {lookupLabel('rechnungsverwaltung', 'mwst_satz', 'mwst_7') ?? '7 %'}
           </button>
           <button
             type="button"
@@ -470,23 +483,24 @@ export function RechnungsverwaltungDialog({ open, onClose, onSubmit, defaultValu
                 : 'bg-background text-foreground border-input hover:bg-accent'
             }`}
           >
-            0 %
+            {lookupLabel('rechnungsverwaltung', 'mwst_satz', 'mwst_0') ?? '0 %'}
           </button>
         </div>
         {showErrors && !fields.mwst_satz && (
-          <p className="text-xs text-destructive mt-1">Pflichtfeld</p>
+          <p className="text-xs text-destructive mt-1" role="alert">{requiredMessage('rechnungsverwaltung', 'mwst_satz')}</p>
         )}
       </div>
     ),
     'mwst_betrag': (
       <div key="mwst_betrag" className="space-y-1.5">
-        <Label htmlFor="mwst_betrag">Mehrwertsteuerbetrag (€)</Label>
+        <Label htmlFor="mwst_betrag">{labelFor('mwst_betrag')}</Label>
         <Input
           id="mwst_betrag"
           type="number"
+          inputMode="decimal"
           step="any"
           {...numberInputProps(formEnhancements, 'mwst_betrag')}
-          placeholder="Berechnet sich automatisch"
+          placeholder=""
           value={fields.mwst_betrag !== undefined ? fields.mwst_betrag : (computedValues['mwst_betrag'] ?? '')}
           onChange={e => setFields(f => ({ ...f, mwst_betrag: clampNumberValue(formEnhancements, 'mwst_betrag', e.target.value) }))}
         />
@@ -494,24 +508,25 @@ export function RechnungsverwaltungDialog({ open, onClose, onSubmit, defaultValu
     ),
     'gesamtbetrag': (
       <div key="gesamtbetrag" className="space-y-1.5">
-        <Label htmlFor="gesamtbetrag">Gesamtbetrag (€) <span className="text-destructive" aria-hidden="true">*</span></Label>
+        <Label htmlFor="gesamtbetrag">{labelFor('gesamtbetrag')} <span className="text-destructive" aria-hidden="true">*</span></Label>
         <Input
           id="gesamtbetrag"
           type="number"
+          inputMode="decimal"
           step="any"
           {...numberInputProps(formEnhancements, 'gesamtbetrag')}
-          placeholder="Berechnet sich automatisch"
+          placeholder=""
           value={fields.gesamtbetrag !== undefined ? fields.gesamtbetrag : (computedValues['gesamtbetrag'] ?? '')}
           onChange={e => setFields(f => ({ ...f, gesamtbetrag: clampNumberValue(formEnhancements, 'gesamtbetrag', e.target.value) }))}
         />
         {showErrors && !fields.gesamtbetrag && (
-          <p className="text-xs text-destructive mt-1">Pflichtfeld</p>
+          <p className="text-xs text-destructive mt-1" role="alert">{requiredMessage('rechnungsverwaltung', 'gesamtbetrag')}</p>
         )}
       </div>
     ),
     'zahlungsstatus': (
       <div key="zahlungsstatus" className="space-y-1.5">
-        <Label htmlFor="zahlungsstatus">Zahlungsstatus <span className="text-destructive" aria-hidden="true">*</span></Label>
+        <Label htmlFor="zahlungsstatus">{labelFor('zahlungsstatus')} <span className="text-destructive" aria-hidden="true">*</span></Label>
         <div role="radiogroup" className="flex flex-wrap gap-1.5">
           <button
             type="button"
@@ -524,7 +539,7 @@ export function RechnungsverwaltungDialog({ open, onClose, onSubmit, defaultValu
                 : 'bg-background text-foreground border-input hover:bg-accent'
             }`}
           >
-            Offen
+            {lookupLabel('rechnungsverwaltung', 'zahlungsstatus', 'offen') ?? 'Offen'}
           </button>
           <button
             type="button"
@@ -537,7 +552,7 @@ export function RechnungsverwaltungDialog({ open, onClose, onSubmit, defaultValu
                 : 'bg-background text-foreground border-input hover:bg-accent'
             }`}
           >
-            Bezahlt
+            {lookupLabel('rechnungsverwaltung', 'zahlungsstatus', 'bezahlt') ?? 'Bezahlt'}
           </button>
           <button
             type="button"
@@ -550,7 +565,7 @@ export function RechnungsverwaltungDialog({ open, onClose, onSubmit, defaultValu
                 : 'bg-background text-foreground border-input hover:bg-accent'
             }`}
           >
-            Überfällig
+            {lookupLabel('rechnungsverwaltung', 'zahlungsstatus', 'ueberfaellig') ?? 'Überfällig'}
           </button>
           <button
             type="button"
@@ -563,7 +578,7 @@ export function RechnungsverwaltungDialog({ open, onClose, onSubmit, defaultValu
                 : 'bg-background text-foreground border-input hover:bg-accent'
             }`}
           >
-            Teilbezahlt
+            {lookupLabel('rechnungsverwaltung', 'zahlungsstatus', 'teilbezahlt') ?? 'Teilbezahlt'}
           </button>
           <button
             type="button"
@@ -576,20 +591,20 @@ export function RechnungsverwaltungDialog({ open, onClose, onSubmit, defaultValu
                 : 'bg-background text-foreground border-input hover:bg-accent'
             }`}
           >
-            Storniert
+            {lookupLabel('rechnungsverwaltung', 'zahlungsstatus', 'storniert') ?? 'Storniert'}
           </button>
         </div>
         {showErrors && !fields.zahlungsstatus && (
-          <p className="text-xs text-destructive mt-1">Pflichtfeld</p>
+          <p className="text-xs text-destructive mt-1" role="alert">{requiredMessage('rechnungsverwaltung', 'zahlungsstatus')}</p>
         )}
       </div>
     ),
     'zahlungsdatum': (
       <div key="zahlungsdatum" className="space-y-1.5">
-        <Label htmlFor="zahlungsdatum">Zahlungsdatum</Label>
+        <Label htmlFor="zahlungsdatum">{labelFor('zahlungsdatum')}</Label>
         <DatePicker
           id="zahlungsdatum"
-          placeholder="Wann wurde bezahlt? (optional)"
+          placeholder=""
           mode="date"
           value={fields.zahlungsdatum ?? null}
           onChange={v => setFields(f => ({ ...f, zahlungsdatum: v ?? undefined }))}
@@ -598,7 +613,7 @@ export function RechnungsverwaltungDialog({ open, onClose, onSubmit, defaultValu
     ),
     'zahlungsart': (
       <div key="zahlungsart" className="space-y-1.5">
-        <Label htmlFor="zahlungsart">Zahlungsart</Label>
+        <Label htmlFor="zahlungsart">{labelFor('zahlungsart')}</Label>
         <div role="radiogroup" className="flex flex-wrap gap-1.5">
           <button
             type="button"
@@ -611,7 +626,7 @@ export function RechnungsverwaltungDialog({ open, onClose, onSubmit, defaultValu
                 : 'bg-background text-foreground border-input hover:bg-accent'
             }`}
           >
-            Barzahlung
+            {lookupLabel('rechnungsverwaltung', 'zahlungsart', 'bar') ?? 'Barzahlung'}
           </button>
           <button
             type="button"
@@ -624,7 +639,7 @@ export function RechnungsverwaltungDialog({ open, onClose, onSubmit, defaultValu
                 : 'bg-background text-foreground border-input hover:bg-accent'
             }`}
           >
-            EC-Karte
+            {lookupLabel('rechnungsverwaltung', 'zahlungsart', 'ec_karte') ?? 'EC-Karte'}
           </button>
           <button
             type="button"
@@ -637,7 +652,7 @@ export function RechnungsverwaltungDialog({ open, onClose, onSubmit, defaultValu
                 : 'bg-background text-foreground border-input hover:bg-accent'
             }`}
           >
-            Überweisung
+            {lookupLabel('rechnungsverwaltung', 'zahlungsart', 'ueberweisung') ?? 'Überweisung'}
           </button>
           <button
             type="button"
@@ -650,55 +665,51 @@ export function RechnungsverwaltungDialog({ open, onClose, onSubmit, defaultValu
                 : 'bg-background text-foreground border-input hover:bg-accent'
             }`}
           >
-            Kreditkarte
+            {lookupLabel('rechnungsverwaltung', 'zahlungsart', 'kreditkarte') ?? 'Kreditkarte'}
           </button>
         </div>
       </div>
     ),
     'kunde': (
       <div key="kunde" className="space-y-1.5">
-        <Label htmlFor="kunde">Kunde <span className="text-destructive" aria-hidden="true">*</span></Label>
+        <Label htmlFor="kunde">{labelFor('kunde')} <span className="text-destructive" aria-hidden="true">*</span></Label>
         <Combobox
           id="kunde"
-          placeholder="Welcher Kunde?"
+          placeholder=""
           items={kundenverwaltungListAll.map(r => ({
             id: r.record_id,
-            label: String(r.fields.vorname ?? r.record_id),
+            label: displayNameOf('kundenverwaltung', r.fields as Record<string, unknown>) || r.record_id,
           }))}
           value={extractRecordId(fields.kunde)}
           onChange={id => setFields(f => ({ ...f, kunde: id ? createRecordUrl(APP_IDS.KUNDENVERWALTUNG, id) : undefined }))}
-          searchPlaceholder="Suchen…"
-          emptyText="Kein Treffer"
           onCreateNew={(q) => openCreateKundenverwaltung("kunde", q)}
-          createLabel="Neu in Kundenverwaltung"
+          createLabel={t('create_in', { entity: appLabel('kundenverwaltung') })}
         />
         {showErrors && !fields.kunde && (
-          <p className="text-xs text-destructive mt-1">Pflichtfeld</p>
+          <p className="text-xs text-destructive mt-1" role="alert">{requiredMessage('rechnungsverwaltung', 'kunde')}</p>
         )}
       </div>
     ),
     'auftrag': (
       <div key="auftrag" className="space-y-1.5">
-        <Label htmlFor="auftrag">Zugehöriger Auftrag</Label>
+        <Label htmlFor="auftrag">{labelFor('auftrag')}</Label>
         <Combobox
           id="auftrag"
-          placeholder="Zu welchem Auftrag? (optional)"
+          placeholder=""
           items={auftragsverwaltungListAll.map(r => ({
             id: r.record_id,
-            label: String(r.fields.auftragsnummer ?? r.record_id),
+            label: displayNameOf('auftragsverwaltung', r.fields as Record<string, unknown>) || r.record_id,
           }))}
           value={extractRecordId(fields.auftrag)}
           onChange={id => setFields(f => ({ ...f, auftrag: id ? createRecordUrl(APP_IDS.AUFTRAGSVERWALTUNG, id) : undefined }))}
-          searchPlaceholder="Suchen…"
-          emptyText="Kein Treffer"
           onCreateNew={(q) => openCreateAuftragsverwaltung("auftrag", q)}
-          createLabel="Neu in Auftragsverwaltung"
+          createLabel={t('create_in', { entity: appLabel('auftragsverwaltung') })}
         />
       </div>
     ),
     'rechnung_pdf': (
       <div key="rechnung_pdf" className="space-y-1.5">
-        <Label htmlFor="rechnung_pdf">Rechnungs-PDF</Label>
+        <Label htmlFor="rechnung_pdf">{labelFor('rechnung_pdf')}</Label>
         {fields.rechnung_pdf ? (
           <div className="flex items-center gap-3 rounded-lg border p-2">
             <div className="relative h-14 w-14 shrink-0 rounded-md bg-muted overflow-hidden">
@@ -718,7 +729,7 @@ export function RechnungsverwaltungDialog({ open, onClose, onSubmit, defaultValu
                 <label
                   className="text-xs text-primary hover:underline cursor-pointer"
                 >
-                  Ändern
+                  {t('fr_change')}
                   <input
                     type="file"
                     accept="image/*,.pdf"
@@ -738,7 +749,7 @@ export function RechnungsverwaltungDialog({ open, onClose, onSubmit, defaultValu
                   className="text-xs text-muted-foreground hover:text-destructive"
                   onClick={() => setFields(f => ({ ...f, rechnung_pdf: undefined }))}
                 >
-                  Entfernen
+                  {t('fr_remove')}
                 </button>
               </div>
             </div>
@@ -748,7 +759,7 @@ export function RechnungsverwaltungDialog({ open, onClose, onSubmit, defaultValu
             className="flex flex-col items-center justify-center gap-1.5 rounded-lg border-2 border-dashed border-muted-foreground/25 p-4 cursor-pointer hover:border-primary/50 hover:bg-muted/50 transition-colors"
           >
             <IconUpload size={20} className="text-muted-foreground" />
-            <span className="text-sm text-muted-foreground">Datei hochladen</span>
+            <span className="text-sm text-muted-foreground">{t('fr_upload_file')}</span>
             <input
               type="file"
               accept="image/*,.pdf"
@@ -768,10 +779,10 @@ export function RechnungsverwaltungDialog({ open, onClose, onSubmit, defaultValu
     ),
     'rechnung_notizen': (
       <div key="rechnung_notizen" className="space-y-1.5">
-        <Label htmlFor="rechnung_notizen">Interne Notizen</Label>
+        <Label htmlFor="rechnung_notizen">{labelFor('rechnung_notizen')}</Label>
         <Textarea
           id="rechnung_notizen"
-          placeholder="Interne Vermerke, Besonderheiten..."
+          placeholder=""
           value={fields.rechnung_notizen ?? ''}
           onChange={e => setFields(f => ({ ...f, rechnung_notizen: e.target.value }))}
           rows={3}
@@ -780,22 +791,30 @@ export function RechnungsverwaltungDialog({ open, onClose, onSubmit, defaultValu
     ),
     'faelligkeitsdatum': (
       <div key="faelligkeitsdatum" className="space-y-1.5">
-        <Label htmlFor="faelligkeitsdatum">Fälligkeitsdatum <span className="text-destructive" aria-hidden="true">*</span></Label>
+        <Label htmlFor="faelligkeitsdatum">{labelFor('faelligkeitsdatum')} <span className="text-destructive" aria-hidden="true">*</span></Label>
         <DatePicker
           id="faelligkeitsdatum"
-          placeholder="Zahlungsfrist setzen"
+          placeholder=""
           mode="date"
           value={fields.faelligkeitsdatum ?? null}
           onChange={v => setFields(f => ({ ...f, faelligkeitsdatum: v ?? undefined }))}
           required
         />
         {showErrors && !fields.faelligkeitsdatum && (
-          <p className="text-xs text-destructive mt-1">Pflichtfeld</p>
+          <p className="text-xs text-destructive mt-1" role="alert">{requiredMessage('rechnungsverwaltung', 'faelligkeitsdatum')}</p>
         )}
       </div>
     ),
   };
-  const orderedFields = applyFieldOrder(Object.keys(fieldBlocks), formEnhancements.fieldOrder);
+  // Fields this dialog never shows: the config's `hidden` and the fields the
+  // OVERVIEW changes with its own button (plan.dashboard.writes, how: button —
+  // a control, not a form value; S-3). A required field stays visible.
+  const DASHBOARD_BUTTON_FIELDS: string[] = [];
+  const ALWAYS_SHOWN: string[] = ['rechnungsnummer', 'rechnungsdatum', 'nettobetrag', 'mwst_satz', 'gesamtbetrag', 'zahlungsstatus', 'kunde', 'faelligkeitsdatum'];
+  // the values the plan's create flow sets itself (fixed:…): preset on create and
+  // not asked — the dialog is the record's door, the flow's rule still holds (S-12)
+  const HIDDEN = new Set<string>([...(formEnhancements.hidden ?? []), ...DASHBOARD_BUTTON_FIELDS, ...(recordId ? [] : Object.keys(PLAN_CREATE_PRESETS))].filter(k => !ALWAYS_SHOWN.includes(k)));
+  const orderedFields = dropHidden(applyFieldOrder(Object.keys(fieldBlocks), formEnhancements.fieldOrder), HIDDEN);
   const orderedFieldsKey = orderedFields.map((it) => typeof it === 'string' ? it : it.row.join('+')).join(',');
 
   // Render-Modell für Computed-Felder:
@@ -863,9 +882,9 @@ export function RechnungsverwaltungDialog({ open, onClose, onSubmit, defaultValu
     // Backend-Feld mit €-Label ODER virtueller Computed-Key, dessen Name nach Geld aussieht.
     const looksLikeCurrency = CURRENCY_KEYS.has(k) || /(?:kosten|preis|betrag|gesamt|netto|brutto|summe|mwst|rabatt|anzahlung|umsatz|saldo)/i.test(k);
     if (looksLikeCurrency) {
-      return n.toLocaleString('de-DE', { style: 'currency', currency: 'EUR', minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      return n.toLocaleString(localeTag(), { style: 'currency', currency: CURRENCY, minimumFractionDigits: 2, maximumFractionDigits: 2 });
     }
-    return n.toLocaleString('de-DE', { maximumFractionDigits: 2 });
+    return n.toLocaleString(localeTag(), { maximumFractionDigits: 2 });
   }
 
   return (
@@ -887,14 +906,14 @@ export function RechnungsverwaltungDialog({ open, onClose, onSubmit, defaultValu
               }`}
             >
               <IconSparkles className={`h-3.5 w-3.5 ${aiOpen ? '' : 'text-primary'}`} />
-              <span className="hidden sm:inline">KI-Ausfüllen</span>
+              <span className="hidden sm:inline">{t('smart_fill')}</span>
               <IconChevronDown className={`h-3 w-3 transition-transform ${aiOpen ? 'rotate-180' : ''}`} />
             </button>
           )}
         </DialogHeader>
         {enablePhotoScan && aiOpen && (
           <div id="ai-fill-panel" className="border-b bg-muted/20 px-6 py-4 space-y-3">
-            <p className="text-xs text-muted-foreground">Versteht Fotos, Dokumente und Text und füllt alles für dich aus</p>
+            <p className="text-xs text-muted-foreground">{t('scan_header_sub')}</p>
             <div className="flex items-start gap-2 pl-0.5">
               <Checkbox
                 id="ai-use-personal-info"
@@ -904,21 +923,21 @@ export function RechnungsverwaltungDialog({ open, onClose, onSubmit, defaultValu
               />
               <span className="text-xs text-muted-foreground leading-snug">
                 <Label htmlFor="ai-use-personal-info" className="text-xs font-normal text-muted-foreground cursor-pointer inline">
-                  KI-Assistent darf zusätzlich Informationen zu meiner Person verwenden
+                  {t('useinfo_label')}
                 </Label>
                 {' '}
                 <button type="button" onClick={handleShowProfileInfo} className="text-xs text-primary hover:underline whitespace-nowrap">
-                  {profileLoading ? 'Lade...' : '(mehr Infos)'}
+                  {profileLoading ? t('useinfo_loading') : `(${t('useinfo_more')})`}
                 </button>
               </span>
             </div>
             {showProfileInfo && (
               <div className="rounded-md border bg-muted/50 p-2 text-xs max-h-40 overflow-y-auto">
-                <p className="font-medium mb-1">Folgende Infos über dich können von der KI genutzt werden:</p>
+                <p className="font-medium mb-1">{t('profile_preamble')}</p>
                 {profileData ? Object.values(profileData).map((v, i) => (
                   <span key={i}>{i > 0 && ", "}{typeof v === "object" ? JSON.stringify(v) : String(v)}</span>
                 )) : (
-                  <span className="text-muted-foreground">Profil konnte nicht geladen werden</span>
+                  <span className="text-muted-foreground">{t('useinfo_error')}</span>
                 )}
               </div>
             )}
@@ -936,7 +955,7 @@ export function RechnungsverwaltungDialog({ open, onClose, onSubmit, defaultValu
                 ${scanning
                   ? 'border-primary/40 bg-primary/5'
                   : scanSuccess
-                    ? 'border-green-500/40 bg-green-50/50 dark:bg-green-950/20'
+                    ? 'border-success/40 bg-success/5'
                     : dragOver
                       ? 'border-primary bg-primary/10 scale-[1.01]'
                       : 'border-muted-foreground/25 hover:border-primary/50 hover:bg-muted/50'
@@ -949,18 +968,18 @@ export function RechnungsverwaltungDialog({ open, onClose, onSubmit, defaultValu
                     <IconLoader2 className="h-7 w-7 text-primary animate-spin" />
                   </div>
                   <div className="text-center">
-                    <p className="text-sm font-medium">KI analysiert...</p>
-                    <p className="text-xs text-muted-foreground mt-0.5">Felder werden automatisch ausgefüllt</p>
+                    <p className="text-sm font-medium">{t('scan_analyzing')}</p>
+                    <p className="text-xs text-muted-foreground mt-0.5">{t('scan_analyzing_sub')}</p>
                   </div>
                 </div>
               ) : scanSuccess ? (
                 <div className="flex flex-col items-center justify-center py-8 gap-3">
-                  <div className="h-14 w-14 rounded-full bg-green-100 dark:bg-green-900/30 flex items-center justify-center">
-                    <IconCircleCheck className="h-7 w-7 text-green-600 dark:text-green-400" />
+                  <div className="h-14 w-14 rounded-full bg-success/10 flex items-center justify-center">
+                    <IconCircleCheck className="h-7 w-7 text-success" />
                   </div>
                   <div className="text-center">
-                    <p className="text-sm font-medium text-green-700 dark:text-green-400">Felder ausgefüllt!</p>
-                    <p className="text-xs text-muted-foreground mt-0.5">Prüfe die Werte und passe sie ggf. an</p>
+                    <p className="text-sm font-medium text-success">{t('scan_success')}</p>
+                    <p className="text-xs text-muted-foreground mt-0.5">{t('scan_success_sub')}</p>
                   </div>
                 </div>
               ) : (
@@ -969,7 +988,7 @@ export function RechnungsverwaltungDialog({ open, onClose, onSubmit, defaultValu
                     <IconPhotoPlus className="h-7 w-7 text-primary/70" />
                   </div>
                   <div className="text-center">
-                    <p className="text-sm font-medium">Foto oder Dokument hierher ziehen oder auswählen</p>
+                    <p className="text-sm font-medium">{t('scan_upload')}</p>
                   </div>
                 </div>
               )}
@@ -993,11 +1012,11 @@ export function RechnungsverwaltungDialog({ open, onClose, onSubmit, defaultValu
             <div className="grid grid-cols-3 gap-2">
               <Button type="button" variant="outline" size="sm" className="h-10 text-xs" disabled={scanning}
                 onClick={e => { e.stopPropagation(); cameraInputRef.current?.click(); }}>
-                <IconCamera className="h-3.5 w-3.5 mr-1" />Kamera
+                <IconCamera className="h-3.5 w-3.5 mr-1" />{t('scan_camera_btn')}
               </Button>
               <Button type="button" variant="outline" size="sm" className="h-10 text-xs" disabled={scanning}
                 onClick={e => { e.stopPropagation(); fileInputRef.current?.click(); }}>
-                <IconUpload className="h-3.5 w-3.5 mr-1" />Foto wählen
+                <IconUpload className="h-3.5 w-3.5 mr-1" />{t('scan_file_btn')}
               </Button>
               <Button type="button" variant="outline" size="sm" className="h-10 text-xs" disabled={scanning}
                 onClick={e => {
@@ -1008,13 +1027,13 @@ export function RechnungsverwaltungDialog({ open, onClose, onSubmit, defaultValu
                     setTimeout(() => { if (fileInputRef.current) fileInputRef.current.accept = 'image/*,application/pdf'; }, 100);
                   }
                 }}>
-                <IconFileText className="h-3.5 w-3.5 mr-1" />Dokument
+                <IconFileText className="h-3.5 w-3.5 mr-1" />{t('scan_doc_btn')}
               </Button>
             </div>
 
             <div className="relative">
               <Textarea
-                placeholder="Text eingeben oder einfügen, z.B. Notizen, E-Mails, Beschreibungen..."
+                placeholder={t('scan_text_placeholder')}
                 value={aiText}
                 onChange={e => {
                   setAiText(e.target.value);
@@ -1042,7 +1061,7 @@ export function RechnungsverwaltungDialog({ open, onClose, onSubmit, defaultValu
                     if (text) setAiText(prev => prev ? prev + '\n' + text : text);
                   } catch {}
                 }}
-                title="Paste"
+                title={t('paste')}
               >
                 <IconClipboard className="h-4 w-4" />
               </button>
@@ -1056,7 +1075,7 @@ export function RechnungsverwaltungDialog({ open, onClose, onSubmit, defaultValu
                 disabled={scanning}
                 onClick={() => handleAiExtract()}
               >
-                <IconSparkles className="h-3.5 w-3.5 mr-1.5" />Analysieren
+                <IconSparkles className="h-3.5 w-3.5 mr-1.5" />{t('scan_text_analyze')}
               </Button>
             )}
           </div>
@@ -1068,9 +1087,25 @@ export function RechnungsverwaltungDialog({ open, onClose, onSubmit, defaultValu
               const renderField = (k: string) => {
                 const inlineHints = computedLayout.anchors[k] ?? [];
                 const refs = applookupRefs[k] ?? [];
+                // A field the plan gives to a TOOL. On CREATE it is not shown
+                // at all — the value does not exist yet and typing one only
+                // gets overwritten. On EDIT it stays a normal input with a
+                // note: when a tool could not compose its value (a missing
+                // ingredient), this is the only place to repair the record.
+                if (SYSTEM_ASSIGNED.includes(k) && !recordId) {
+                  return (
+                    <div key={k} className="space-y-1.5 min-w-0">
+                      <Label>{labelFor(k)}</Label>
+                      <p className="text-sm text-muted-foreground">{t('assigned_by_system')}</p>
+                    </div>
+                  );
+                }
                 return (
                   <div key={k} className="space-y-1.5 min-w-0">
                     {fieldBlocks[k]}
+                    {SYSTEM_ASSIGNED.includes(k) && (
+                      <p className="text-xs text-muted-foreground">{t('assigned_by_system')}</p>
+                    )}
                     {refs.map(({ lookupKey }) => {
                       // Show the live numeric value the formula will pull from
                       // the selected lookup target (e.g. "Monatspreis: 34,90 €"
@@ -1151,7 +1186,7 @@ export function RechnungsverwaltungDialog({ open, onClose, onSubmit, defaultValu
             {showErrors && missingRequired.length > 0 && (
               <p className="text-xs text-destructive flex items-center gap-1.5" role="alert">
                 <IconAlertCircle className="h-3.5 w-3.5 shrink-0" />
-                Bitte fülle die markierten Pflichtfelder aus.
+                {t('missing_required')}
               </p>
             )}
             {recordId && (
@@ -1167,13 +1202,13 @@ export function RechnungsverwaltungDialog({ open, onClose, onSubmit, defaultValu
             </div>
           )}
           <DialogFooter className="sticky bottom-0 border-t bg-background/95 backdrop-blur px-6 py-3 gap-2 max-sm:flex-row">
-            <Button type="button" variant="outline" onClick={onClose} className="max-sm:h-12 max-sm:flex-1 max-sm:text-base">Abbrechen</Button>
+            <Button type="button" variant="outline" onClick={onClose} className="max-sm:h-12 max-sm:flex-1 max-sm:text-base">{t('cancel')}</Button>
             <Button
               type="submit"
               className="max-sm:h-12 max-sm:flex-1 max-sm:text-base"
               disabled={saving || !isDirty || (showErrors && missingRequired.length > 0)}
             >
-              {saving ? 'Speichern...' : defaultValues ? 'Speichern' : 'Erstellen'}
+              {saving ? t('saving') : defaultValues ? t('save') : t('create')}
             </Button>
           </DialogFooter>
         </form>

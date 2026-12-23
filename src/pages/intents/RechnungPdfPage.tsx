@@ -18,6 +18,7 @@ import { LivingAppsService } from '@/services/livingAppsService';
 import { formatDate } from '@/lib/formatters';
 import { chatCompletion } from '@/lib/ai';
 import { IconFileText, IconCheck, IconAlertCircle, IconLoader2 } from '@tabler/icons-react';
+import { tx } from '@/i18n';
 
 export default function RechnungPdfPage() {
   const { rechnungsverwaltung, kundenverwaltungMap, auftragsverwaltungMap, loading, error, fetchAll } = useDashboardData();
@@ -57,12 +58,12 @@ export default function RechnungPdfPage() {
       const pdfText = await chatCompletion([
         {
           role: 'user',
-          content: `Erstelle einen formellen Rechnungstext für folgende Daten:\nRechnungsnummer: ${selectedRechnung.fields.rechnungsnummer}\nKunde: ${selectedRechnung.kundeName}\nRechnungsdatum: ${formatDate(selectedRechnung.fields.rechnungsdatum)}\nFälligkeitsdatum: ${formatDate(selectedRechnung.fields.faelligkeitsdatum)}\nNettobetrag: ${selectedRechnung.fields.nettobetrag} €\nMwSt.-Betrag: ${selectedRechnung.fields.mwst_betrag ?? 0} €\nGesamtbetrag: ${selectedRechnung.fields.gesamtbetrag} €\nZahlungsstatus: ${selectedRechnung.fields.zahlungsstatus?.label ?? ''}\n\nGib nur den formellen Rechnungstext aus, kein JSON, keine Erklärungen.`,
+          content: tx`Erstelle einen formellen Rechnungstext für folgende Daten:\nRechnungsnummer: ${selectedRechnung.fields.rechnungsnummer}\nKunde: ${selectedRechnung.kundeName}\nRechnungsdatum: ${formatDate(selectedRechnung.fields.rechnungsdatum)}\nFälligkeitsdatum: ${formatDate(selectedRechnung.fields.faelligkeitsdatum)}\nNettobetrag: ${selectedRechnung.fields.nettobetrag} €\nMwSt.-Betrag: ${selectedRechnung.fields.mwst_betrag ?? 0} €\nGesamtbetrag: ${selectedRechnung.fields.gesamtbetrag} €\nZahlungsstatus: ${selectedRechnung.fields.zahlungsstatus?.label ?? ''}\n\nGib nur den formellen Rechnungstext aus, kein JSON, keine Erklärungen.`,
         },
       ]);
 
       const blob = new Blob([pdfText], { type: 'text/plain' });
-      const file = new File([blob], `Rechnung-${selectedRechnung.fields.rechnungsnummer}.txt`, { type: 'text/plain' });
+      const file = new File([blob], tx`Rechnung-${selectedRechnung.fields.rechnungsnummer}.txt`, { type: 'text/plain' });
 
       const uploadFn = (LivingAppsService as unknown as Record<string, unknown>)['uploadAttachment'];
       if (typeof uploadFn === 'function') {
@@ -79,7 +80,7 @@ export default function RechnungPdfPage() {
         setGeneratedText(pdfText);
       }
     } catch (e) {
-      setGenerateError(e instanceof Error ? e.message : 'Unbekannter Fehler beim Generieren.');
+      setGenerateError(e instanceof Error ? e.message : tx('Unbekannter Fehler beim Generieren.'));
     } finally {
       setGenerating(false);
     }
@@ -87,9 +88,9 @@ export default function RechnungPdfPage() {
 
   return (
     <IntentWizardShell
-      title="Rechnung als PDF ablegen"
-      subtitle="Rechnungstext per KI generieren und als Anhang speichern"
-      steps={[{ label: 'Rechnung' }, { label: 'PDF erstellen' }]}
+      title={tx('Rechnung als PDF ablegen')}
+      subtitle={tx('Rechnungstext per KI generieren und als Anhang speichern')}
+      steps={[{ label: tx('Rechnung') }, { label: tx('PDF erstellen') }]}
       currentStep={step}
       onStepChange={setStep}
       loading={loading}
@@ -101,7 +102,7 @@ export default function RechnungPdfPage() {
         <EntitySelectStep
           items={enrichedRechnungen.map(r => ({
             id: r.record_id,
-            title: r.fields.rechnungsnummer ?? '(ohne Nummer)',
+            title: r.fields.rechnungsnummer ?? tx('(ohne Nummer)'),
             subtitle: `${r.kundeName} — ${r.fields.gesamtbetrag != null ? r.fields.gesamtbetrag.toLocaleString('de-DE', { minimumFractionDigits: 2 }) + ' €' : '—'}`,
             status: r.fields.zahlungsstatus
               ? { key: r.fields.zahlungsstatus.key, label: r.fields.zahlungsstatus.label }
@@ -109,8 +110,8 @@ export default function RechnungPdfPage() {
             icon: <IconFileText size={20} className="text-primary" />,
           }))}
           onSelect={handleSelectRechnung}
-          searchPlaceholder="Rechnung suchen …"
-          emptyText="Keine Rechnungen gefunden."
+          searchPlaceholder={tx('Rechnung suchen …')}
+          emptyText={tx('Keine Rechnungen gefunden.')}
         />
       )}
 
@@ -122,7 +123,7 @@ export default function RechnungPdfPage() {
             <div className="rounded-2xl border bg-card p-5 space-y-4">
               <div className="flex items-center justify-between gap-3 flex-wrap">
                 <h2 className="text-base font-semibold text-foreground">
-                  Rechnung {selectedRechnung.fields.rechnungsnummer ?? '—'}
+                  {tx('Rechnung')} {selectedRechnung.fields.rechnungsnummer ?? '—'}
                 </h2>
                 {selectedRechnung.fields.zahlungsstatus && (
                   <StatusBadge
@@ -134,19 +135,19 @@ export default function RechnungPdfPage() {
 
               <dl className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-3 text-sm">
                 <div>
-                  <dt className="text-muted-foreground">Kunde</dt>
+                  <dt className="text-muted-foreground">{tx('Kunde')}</dt>
                   <dd className="font-medium text-foreground">{selectedRechnung.kundeName || '—'}</dd>
                 </div>
                 <div>
-                  <dt className="text-muted-foreground">Rechnungsdatum</dt>
+                  <dt className="text-muted-foreground">{tx('Rechnungsdatum')}</dt>
                   <dd className="font-medium text-foreground">{formatDate(selectedRechnung.fields.rechnungsdatum) || '—'}</dd>
                 </div>
                 <div>
-                  <dt className="text-muted-foreground">Fälligkeitsdatum</dt>
+                  <dt className="text-muted-foreground">{tx('Fälligkeitsdatum')}</dt>
                   <dd className="font-medium text-foreground">{formatDate(selectedRechnung.fields.faelligkeitsdatum) || '—'}</dd>
                 </div>
                 <div>
-                  <dt className="text-muted-foreground">Nettobetrag</dt>
+                  <dt className="text-muted-foreground">{tx('Nettobetrag')}</dt>
                   <dd className="font-medium text-foreground">
                     {selectedRechnung.fields.nettobetrag != null
                       ? selectedRechnung.fields.nettobetrag.toLocaleString('de-DE', { minimumFractionDigits: 2 }) + ' €'
@@ -154,13 +155,13 @@ export default function RechnungPdfPage() {
                   </dd>
                 </div>
                 <div>
-                  <dt className="text-muted-foreground">MwSt.-Betrag</dt>
+                  <dt className="text-muted-foreground">{tx('MwSt.-Betrag')}</dt>
                   <dd className="font-medium text-foreground">
                     {(selectedRechnung.fields.mwst_betrag ?? 0).toLocaleString('de-DE', { minimumFractionDigits: 2 })} €
                   </dd>
                 </div>
                 <div>
-                  <dt className="text-muted-foreground">Gesamtbetrag</dt>
+                  <dt className="text-muted-foreground">{tx('Gesamtbetrag')}</dt>
                   <dd className="font-semibold text-foreground text-base">
                     {selectedRechnung.fields.gesamtbetrag != null
                       ? selectedRechnung.fields.gesamtbetrag.toLocaleString('de-DE', { minimumFractionDigits: 2 }) + ' €'
@@ -182,7 +183,7 @@ export default function RechnungPdfPage() {
             {generatedText && (
               <div className="space-y-2">
                 <p className="text-sm text-muted-foreground">
-                  Der Anhang konnte nicht automatisch gespeichert werden. Kopiere den generierten Text und lege ihn manuell als Anhang ab.
+                  {tx('Der Anhang konnte nicht automatisch gespeichert werden. Kopiere den generierten Text und lege ihn manuell als Anhang ab.')}
                 </p>
                 <pre className="rounded-xl border bg-secondary p-4 text-xs text-foreground whitespace-pre-wrap overflow-auto max-h-64">
                   {generatedText}
@@ -197,7 +198,7 @@ export default function RechnungPdfPage() {
                 onClick={() => setStep(1)}
                 disabled={generating}
               >
-                Andere Rechnung wählen
+                {tx('Andere Rechnung wählen')}
               </Button>
 
               {!generatedText && !done && (
@@ -209,12 +210,12 @@ export default function RechnungPdfPage() {
                   {generating ? (
                     <>
                       <IconLoader2 size={16} className="animate-spin shrink-0" />
-                      PDF wird erstellt …
+                      {tx('PDF wird erstellt …')}
                     </>
                   ) : (
                     <>
                       <IconFileText size={16} className="shrink-0" />
-                      PDF erstellen und ablegen
+                      {tx('PDF erstellen und ablegen')}
                     </>
                   )}
                 </Button>
@@ -222,15 +223,15 @@ export default function RechnungPdfPage() {
 
               {generatedText && (
                 <Button onClick={handleReset} variant="outline">
-                  Neue PDF erstellen
+                  {tx('Neue PDF erstellen')}
                 </Button>
               )}
             </div>
           </div>
         ) : (
           <div className="text-center py-12 space-y-3">
-            <p className="text-sm text-muted-foreground">Dieser Schritt braucht die Auswahl aus Schritt 1.</p>
-            <Button variant="outline" onClick={() => setStep(1)}>Neu starten</Button>
+            <p className="text-sm text-muted-foreground">{tx('Dieser Schritt braucht die Auswahl aus Schritt 1.')}</p>
+            <Button variant="outline" onClick={() => setStep(1)}>{tx('Neu starten')}</Button>
           </div>
         )
       )}
@@ -241,11 +242,11 @@ export default function RechnungPdfPage() {
           <div className="rounded-full bg-primary/10 p-4">
             <IconCheck size={32} className="text-primary" />
           </div>
-          <p className="text-base font-medium text-foreground">PDF erfolgreich abgelegt!</p>
+          <p className="text-base font-medium text-foreground">{tx('PDF erfolgreich abgelegt!')}</p>
           <div className="flex flex-wrap gap-3 justify-center">
-            <Button onClick={handleReset}>Weitere PDF erstellen</Button>
+            <Button onClick={handleReset}>{tx('Weitere PDF erstellen')}</Button>
             <a href="#/" className="inline-flex items-center justify-center rounded-md border bg-background px-4 py-2 text-sm font-medium text-foreground shadow-sm hover:bg-accent">
-              Zurück zum Dashboard
+              {tx('Zurück zum Dashboard')}
             </a>
           </div>
         </div>

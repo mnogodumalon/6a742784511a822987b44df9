@@ -8,6 +8,8 @@
       "main": false,
       "controls": {
         "vorname": {
+          "kind": "textcontrol",
+          "url": "https://ci04.ci.xist4c.de/rest/v1/apps/6a74271e62989e799a49b8af/controls/vorname",
           "identifier": "vorname",
           "label": "Vorname",
           "type": "string",
@@ -20,9 +22,12 @@
           "in_text": true,
           "in_structured_search": null,
           "in_fulltext_search": true,
-          "in_expert_search": true
+          "in_expert_search": true,
+          "translations": null
         },
         "nachname": {
+          "kind": "textcontrol",
+          "url": "https://ci04.ci.xist4c.de/rest/v1/apps/6a74271e62989e799a49b8af/controls/nachname",
           "identifier": "nachname",
           "label": "Nachname",
           "type": "string",
@@ -35,9 +40,12 @@
           "in_text": true,
           "in_structured_search": null,
           "in_fulltext_search": true,
-          "in_expert_search": true
+          "in_expert_search": true,
+          "translations": null
         },
         "telefon": {
+          "kind": "telcontrol",
+          "url": "https://ci04.ci.xist4c.de/rest/v1/apps/6a74271e62989e799a49b8af/controls/telefon",
           "identifier": "telefon",
           "label": "Telefonnummer",
           "type": "string",
@@ -50,9 +58,12 @@
           "in_text": false,
           "in_structured_search": null,
           "in_fulltext_search": true,
-          "in_expert_search": true
+          "in_expert_search": true,
+          "translations": null
         },
         "email": {
+          "kind": "emailcontrol",
+          "url": "https://ci04.ci.xist4c.de/rest/v1/apps/6a74271e62989e799a49b8af/controls/email",
           "identifier": "email",
           "label": "E-Mail-Adresse",
           "type": "string",
@@ -65,9 +76,12 @@
           "in_text": false,
           "in_structured_search": null,
           "in_fulltext_search": true,
-          "in_expert_search": true
+          "in_expert_search": true,
+          "translations": null
         },
         "strasse": {
+          "kind": "textcontrol",
+          "url": "https://ci04.ci.xist4c.de/rest/v1/apps/6a74271e62989e799a49b8af/controls/strasse",
           "identifier": "strasse",
           "label": "Straße",
           "type": "string",
@@ -80,9 +94,12 @@
           "in_text": false,
           "in_structured_search": null,
           "in_fulltext_search": true,
-          "in_expert_search": true
+          "in_expert_search": true,
+          "translations": null
         },
         "hausnummer": {
+          "kind": "textcontrol",
+          "url": "https://ci04.ci.xist4c.de/rest/v1/apps/6a74271e62989e799a49b8af/controls/hausnummer",
           "identifier": "hausnummer",
           "label": "Hausnummer",
           "type": "string",
@@ -95,9 +112,12 @@
           "in_text": false,
           "in_structured_search": null,
           "in_fulltext_search": null,
-          "in_expert_search": true
+          "in_expert_search": true,
+          "translations": null
         },
         "plz": {
+          "kind": "textcontrol",
+          "url": "https://ci04.ci.xist4c.de/rest/v1/apps/6a74271e62989e799a49b8af/controls/plz",
           "identifier": "plz",
           "label": "Postleitzahl",
           "type": "string",
@@ -110,9 +130,12 @@
           "in_text": false,
           "in_structured_search": null,
           "in_fulltext_search": null,
-          "in_expert_search": true
+          "in_expert_search": true,
+          "translations": null
         },
         "ort": {
+          "kind": "textcontrol",
+          "url": "https://ci04.ci.xist4c.de/rest/v1/apps/6a74271e62989e799a49b8af/controls/ort",
           "identifier": "ort",
           "label": "Ort",
           "type": "string",
@@ -125,9 +148,12 @@
           "in_text": false,
           "in_structured_search": null,
           "in_fulltext_search": null,
-          "in_expert_search": true
+          "in_expert_search": true,
+          "translations": null
         },
         "notizen": {
+          "kind": "textareacontrol",
+          "url": "https://ci04.ci.xist4c.de/rest/v1/apps/6a74271e62989e799a49b8af/controls/notizen",
           "identifier": "notizen",
           "label": "Notizen",
           "type": "string",
@@ -140,7 +166,8 @@
           "in_text": false,
           "in_structured_search": null,
           "in_fulltext_search": null,
-          "in_expert_search": true
+          "in_expert_search": true,
+          "translations": null
         }
       }
     },
@@ -150,6 +177,8 @@
       "main": false,
       "controls": {
         "kennzeichen": {
+          "kind": "textcontrol",
+          "url": "https://ci04.ci.xist4c.de/rest/v1/apps/6a74275f937b9e7a9164b8e3/controls/kennzeichen",
           "identifier": "kennzeichen",
           "label": "Kennzeichen",
           "type": "string",
@@ -162,9 +191,12 @@
           "in_text": true,
           "in_structured_search": null,
           "in_fulltext_search": true,
-          "in_expert_search": true
+          "in_expert_search": true,
+          "translations": null
         },
         "marke": {
+          "kind": "textcontrol",
+          "url": "https://ci04.ci.xist4c.de/rest/v1/apps/6a74275f937b9e7a9164b8e3/controls/marke",
           "identifier": "marke",
           "label": "Marke",
           "type": "string",
@@ -177,9 +209,12 @@
           "in_text": true,
           "in_structured_search": null,
           "in_fulltext_search": true,
-          "in_expert_search": true
+          "in_expert_search": true,
+          "translations": null
         },
         "modell": {
+          "kind": "textcontrol",
+          "url": "https://ci04.ci.xist4c.de/rest/v1/apps/6a74275f937b9e7a9164b8e3/controls/modell",
           "identifier": "modell",
           "label": "Modell",
           "type": "string",
@@ -192,9 +227,12 @@
           "in_text": false,
           "in_structured_search": null,
           "in_fulltext_search": true,
-          "in_expert_search": true
+          "in_expert_search": true,
+          "translations": null
         },
         "baujahr": {
+          "kind": "numbercontrol",
+          "url": "https://ci04.ci.xist4c.de/rest/v1/apps/6a74275f937b9e7a9164b8e3/controls/baujahr",
           "identifier": "baujahr",
           "label": "Baujahr",
           "type": "number",
@@ -208,9 +246,12 @@
           "in_structured_search": null,
           "in_fulltext_search": true,
           "in_expert_search": true,
+          "translations": null,
           "precision": null
         },
         "fin": {
+          "kind": "textcontrol",
+          "url": "https://ci04.ci.xist4c.de/rest/v1/apps/6a74275f937b9e7a9164b8e3/controls/fin",
           "identifier": "fin",
           "label": "Fahrzeugidentifikationsnummer (FIN)",
           "type": "string",
@@ -223,9 +264,12 @@
           "in_text": false,
           "in_structured_search": null,
           "in_fulltext_search": true,
-          "in_expert_search": true
+          "in_expert_search": true,
+          "translations": null
         },
         "kilometerstand": {
+          "kind": "numbercontrol",
+          "url": "https://ci04.ci.xist4c.de/rest/v1/apps/6a74275f937b9e7a9164b8e3/controls/kilometerstand",
           "identifier": "kilometerstand",
           "label": "Kilometerstand (km)",
           "type": "number",
@@ -239,9 +283,12 @@
           "in_structured_search": null,
           "in_fulltext_search": null,
           "in_expert_search": true,
+          "translations": null,
           "precision": null
         },
         "kraftstoff": {
+          "kind": "lookupselectcontrol",
+          "url": "https://ci04.ci.xist4c.de/rest/v1/apps/6a74275f937b9e7a9164b8e3/controls/kraftstoff",
           "identifier": "kraftstoff",
           "label": "Kraftstoffart",
           "type": "lookup",
@@ -255,6 +302,7 @@
           "in_structured_search": null,
           "in_fulltext_search": null,
           "in_expert_search": true,
+          "translations": null,
           "lookup_data": {
             "benzin": "Benzin",
             "diesel": "Diesel",
@@ -262,15 +310,55 @@
             "hybrid": "Hybrid",
             "cng": "Erdgas (CNG)",
             "sonstige": "Sonstige"
+          },
+          "lookup_items": {
+            "benzin": {
+              "kind": "lookupitem",
+              "url": null,
+              "label": "Benzin",
+              "translations": null
+            },
+            "diesel": {
+              "kind": "lookupitem",
+              "url": null,
+              "label": "Diesel",
+              "translations": null
+            },
+            "elektro": {
+              "kind": "lookupitem",
+              "url": null,
+              "label": "Elektro",
+              "translations": null
+            },
+            "hybrid": {
+              "kind": "lookupitem",
+              "url": null,
+              "label": "Hybrid",
+              "translations": null
+            },
+            "cng": {
+              "kind": "lookupitem",
+              "url": null,
+              "label": "Erdgas (CNG)",
+              "translations": null
+            },
+            "sonstige": {
+              "kind": "lookupitem",
+              "url": null,
+              "label": "Sonstige",
+              "translations": null
+            }
           }
         },
         "kunde": {
+          "kind": "applookupselectcontrol",
+          "url": "https://ci04.ci.xist4c.de/rest/v1/apps/6a74275f937b9e7a9164b8e3/controls/kunde",
           "identifier": "kunde",
           "label": "Kunde",
           "type": "applookup",
           "subtype": "select",
           "fulltype": "applookup/select",
-          "description": "A reference to a LivingApp record from the target lookup app 'Kundenverwaltung' with the id `6a74271e62989e799a49b8af` (or `null`/`None`).\n\nThe field value will be a valid record URL in the form `https://ci04.ci.xist4c.de/rest/apps/6a74271e62989e799a49b8af/records/<record-id>` (or `null`/`None`).\n\nWhen writing, either pass a record URL through exactly as this API returned it, or send the portable relative form `/apps/6a74271e62989e799a49b8af/records/<record-id>`. Other equivalent record-URL forms are accepted as well.\n\nDisplayed as single-select field in HTML pages.",
+          "description": "A reference to a LivingApp record from the target lookup app 'Kundenverwaltung' with the id `6a74271e62989e799a49b8af` (or `null`/`None`).\n\nThe field value will be a valid record URL in the form `https://ci04.ci.xist4c.de/rest/v1/apps/6a74271e62989e799a49b8af/records/<record-id>` (or `null`/`None`).\n\nWhen writing, either pass a record URL through exactly as this API returned it, or send the portable relative form `/apps/6a74271e62989e799a49b8af/records/<record-id>`. Other equivalent record-URL forms are accepted as well.\n\nDisplayed as single-select field in HTML pages.",
           "required": true,
           "in_list": false,
           "in_mobile_list": false,
@@ -278,9 +366,13 @@
           "in_structured_search": null,
           "in_fulltext_search": null,
           "in_expert_search": true,
-          "lookup_app": "https://ci04.ci.xist4c.de/rest/apps/6a74271e62989e799a49b8af"
+          "translations": null,
+          "lookup_app": "https://ci04.ci.xist4c.de/rest/v1/apps/6a74271e62989e799a49b8af",
+          "on_delete": null
         },
         "fahrzeug_notizen": {
+          "kind": "textareacontrol",
+          "url": "https://ci04.ci.xist4c.de/rest/v1/apps/6a74275f937b9e7a9164b8e3/controls/fahrzeug_notizen",
           "identifier": "fahrzeug_notizen",
           "label": "Notizen zum Fahrzeug",
           "type": "string",
@@ -293,7 +385,8 @@
           "in_text": false,
           "in_structured_search": null,
           "in_fulltext_search": null,
-          "in_expert_search": true
+          "in_expert_search": true,
+          "translations": null
         }
       }
     },
@@ -303,6 +396,8 @@
       "main": false,
       "controls": {
         "auftragsnummer": {
+          "kind": "textcontrol",
+          "url": "https://ci04.ci.xist4c.de/rest/v1/apps/6a742761b516da671500b6db/controls/auftragsnummer",
           "identifier": "auftragsnummer",
           "label": "Auftragsnummer",
           "type": "string",
@@ -315,9 +410,12 @@
           "in_text": true,
           "in_structured_search": null,
           "in_fulltext_search": true,
-          "in_expert_search": true
+          "in_expert_search": true,
+          "translations": null
         },
         "auftragstyp": {
+          "kind": "lookupselectcontrol",
+          "url": "https://ci04.ci.xist4c.de/rest/v1/apps/6a742761b516da671500b6db/controls/auftragstyp",
           "identifier": "auftragstyp",
           "label": "Auftragstyp",
           "type": "lookup",
@@ -331,6 +429,7 @@
           "in_structured_search": null,
           "in_fulltext_search": true,
           "in_expert_search": true,
+          "translations": null,
           "lookup_data": {
             "jahresinspektion": "Jahresinspektion",
             "reparatur": "Reparatur",
@@ -338,9 +437,49 @@
             "hu_au": "HU/AU-Vorbereitung",
             "oelwechsel": "Ölwechsel",
             "sonstiges": "Sonstiges"
+          },
+          "lookup_items": {
+            "jahresinspektion": {
+              "kind": "lookupitem",
+              "url": null,
+              "label": "Jahresinspektion",
+              "translations": null
+            },
+            "reparatur": {
+              "kind": "lookupitem",
+              "url": null,
+              "label": "Reparatur",
+              "translations": null
+            },
+            "reifenwechsel": {
+              "kind": "lookupitem",
+              "url": null,
+              "label": "Reifenwechsel",
+              "translations": null
+            },
+            "hu_au": {
+              "kind": "lookupitem",
+              "url": null,
+              "label": "HU/AU-Vorbereitung",
+              "translations": null
+            },
+            "oelwechsel": {
+              "kind": "lookupitem",
+              "url": null,
+              "label": "Ölwechsel",
+              "translations": null
+            },
+            "sonstiges": {
+              "kind": "lookupitem",
+              "url": null,
+              "label": "Sonstiges",
+              "translations": null
+            }
           }
         },
         "arbeitsbeschreibung": {
+          "kind": "textareacontrol",
+          "url": "https://ci04.ci.xist4c.de/rest/v1/apps/6a742761b516da671500b6db/controls/arbeitsbeschreibung",
           "identifier": "arbeitsbeschreibung",
           "label": "Arbeitsbeschreibung",
           "type": "string",
@@ -353,9 +492,12 @@
           "in_text": false,
           "in_structured_search": null,
           "in_fulltext_search": true,
-          "in_expert_search": true
+          "in_expert_search": true,
+          "translations": null
         },
         "wunschtermin": {
+          "kind": "datetimeminutecontrol",
+          "url": "https://ci04.ci.xist4c.de/rest/v1/apps/6a742761b516da671500b6db/controls/wunschtermin",
           "identifier": "wunschtermin",
           "label": "Wunschtermin",
           "type": "date",
@@ -368,9 +510,12 @@
           "in_text": false,
           "in_structured_search": null,
           "in_fulltext_search": true,
-          "in_expert_search": true
+          "in_expert_search": true,
+          "translations": null
         },
         "status": {
+          "kind": "lookupselectcontrol",
+          "url": "https://ci04.ci.xist4c.de/rest/v1/apps/6a742761b516da671500b6db/controls/status",
           "identifier": "status",
           "label": "Status",
           "type": "lookup",
@@ -384,14 +529,43 @@
           "in_structured_search": null,
           "in_fulltext_search": true,
           "in_expert_search": true,
+          "translations": null,
           "lookup_data": {
             "offen": "Offen",
             "in_bearbeitung": "In Bearbeitung",
             "abgeschlossen": "Abgeschlossen",
             "storniert": "Storniert"
+          },
+          "lookup_items": {
+            "offen": {
+              "kind": "lookupitem",
+              "url": null,
+              "label": "Offen",
+              "translations": null
+            },
+            "in_bearbeitung": {
+              "kind": "lookupitem",
+              "url": null,
+              "label": "In Bearbeitung",
+              "translations": null
+            },
+            "abgeschlossen": {
+              "kind": "lookupitem",
+              "url": null,
+              "label": "Abgeschlossen",
+              "translations": null
+            },
+            "storniert": {
+              "kind": "lookupitem",
+              "url": null,
+              "label": "Storniert",
+              "translations": null
+            }
           }
         },
         "prioritaet": {
+          "kind": "lookupradiocontrol",
+          "url": "https://ci04.ci.xist4c.de/rest/v1/apps/6a742761b516da671500b6db/controls/prioritaet",
           "identifier": "prioritaet",
           "label": "Priorität",
           "type": "lookup",
@@ -405,19 +579,42 @@
           "in_structured_search": null,
           "in_fulltext_search": null,
           "in_expert_search": true,
+          "translations": null,
           "lookup_data": {
             "niedrig": "Niedrig",
             "normal": "Normal",
             "hoch": "Hoch"
+          },
+          "lookup_items": {
+            "niedrig": {
+              "kind": "lookupitem",
+              "url": null,
+              "label": "Niedrig",
+              "translations": null
+            },
+            "normal": {
+              "kind": "lookupitem",
+              "url": null,
+              "label": "Normal",
+              "translations": null
+            },
+            "hoch": {
+              "kind": "lookupitem",
+              "url": null,
+              "label": "Hoch",
+              "translations": null
+            }
           }
         },
         "fahrzeug": {
+          "kind": "applookupselectcontrol",
+          "url": "https://ci04.ci.xist4c.de/rest/v1/apps/6a742761b516da671500b6db/controls/fahrzeug",
           "identifier": "fahrzeug",
           "label": "Fahrzeug",
           "type": "applookup",
           "subtype": "select",
           "fulltype": "applookup/select",
-          "description": "A reference to a LivingApp record from the target lookup app 'Fahrzeugverwaltung' with the id `6a74275f937b9e7a9164b8e3` (or `null`/`None`).\n\nThe field value will be a valid record URL in the form `https://ci04.ci.xist4c.de/rest/apps/6a74275f937b9e7a9164b8e3/records/<record-id>` (or `null`/`None`).\n\nWhen writing, either pass a record URL through exactly as this API returned it, or send the portable relative form `/apps/6a74275f937b9e7a9164b8e3/records/<record-id>`. Other equivalent record-URL forms are accepted as well.\n\nDisplayed as single-select field in HTML pages.",
+          "description": "A reference to a LivingApp record from the target lookup app 'Fahrzeugverwaltung' with the id `6a74275f937b9e7a9164b8e3` (or `null`/`None`).\n\nThe field value will be a valid record URL in the form `https://ci04.ci.xist4c.de/rest/v1/apps/6a74275f937b9e7a9164b8e3/records/<record-id>` (or `null`/`None`).\n\nWhen writing, either pass a record URL through exactly as this API returned it, or send the portable relative form `/apps/6a74275f937b9e7a9164b8e3/records/<record-id>`. Other equivalent record-URL forms are accepted as well.\n\nDisplayed as single-select field in HTML pages.",
           "required": true,
           "in_list": false,
           "in_mobile_list": false,
@@ -425,15 +622,19 @@
           "in_structured_search": null,
           "in_fulltext_search": null,
           "in_expert_search": true,
-          "lookup_app": "https://ci04.ci.xist4c.de/rest/apps/6a74275f937b9e7a9164b8e3"
+          "translations": null,
+          "lookup_app": "https://ci04.ci.xist4c.de/rest/v1/apps/6a74275f937b9e7a9164b8e3",
+          "on_delete": null
         },
         "kunde": {
+          "kind": "applookupselectcontrol",
+          "url": "https://ci04.ci.xist4c.de/rest/v1/apps/6a742761b516da671500b6db/controls/kunde",
           "identifier": "kunde",
           "label": "Kunde",
           "type": "applookup",
           "subtype": "select",
           "fulltype": "applookup/select",
-          "description": "A reference to a LivingApp record from the target lookup app 'Kundenverwaltung' with the id `6a74271e62989e799a49b8af` (or `null`/`None`).\n\nThe field value will be a valid record URL in the form `https://ci04.ci.xist4c.de/rest/apps/6a74271e62989e799a49b8af/records/<record-id>` (or `null`/`None`).\n\nWhen writing, either pass a record URL through exactly as this API returned it, or send the portable relative form `/apps/6a74271e62989e799a49b8af/records/<record-id>`. Other equivalent record-URL forms are accepted as well.\n\nDisplayed as single-select field in HTML pages.",
+          "description": "A reference to a LivingApp record from the target lookup app 'Kundenverwaltung' with the id `6a74271e62989e799a49b8af` (or `null`/`None`).\n\nThe field value will be a valid record URL in the form `https://ci04.ci.xist4c.de/rest/v1/apps/6a74271e62989e799a49b8af/records/<record-id>` (or `null`/`None`).\n\nWhen writing, either pass a record URL through exactly as this API returned it, or send the portable relative form `/apps/6a74271e62989e799a49b8af/records/<record-id>`. Other equivalent record-URL forms are accepted as well.\n\nDisplayed as single-select field in HTML pages.",
           "required": true,
           "in_list": false,
           "in_mobile_list": false,
@@ -441,9 +642,13 @@
           "in_structured_search": null,
           "in_fulltext_search": null,
           "in_expert_search": true,
-          "lookup_app": "https://ci04.ci.xist4c.de/rest/apps/6a74271e62989e799a49b8af"
+          "translations": null,
+          "lookup_app": "https://ci04.ci.xist4c.de/rest/v1/apps/6a74271e62989e799a49b8af",
+          "on_delete": null
         },
         "geschaetzter_preis": {
+          "kind": "numbercontrol",
+          "url": "https://ci04.ci.xist4c.de/rest/v1/apps/6a742761b516da671500b6db/controls/geschaetzter_preis",
           "identifier": "geschaetzter_preis",
           "label": "Geschätzter Preis (€)",
           "type": "number",
@@ -457,9 +662,12 @@
           "in_structured_search": null,
           "in_fulltext_search": null,
           "in_expert_search": true,
+          "translations": null,
           "precision": null
         },
         "auftrag_notizen": {
+          "kind": "textareacontrol",
+          "url": "https://ci04.ci.xist4c.de/rest/v1/apps/6a742761b516da671500b6db/controls/auftrag_notizen",
           "identifier": "auftrag_notizen",
           "label": "Interne Notizen",
           "type": "string",
@@ -472,7 +680,8 @@
           "in_text": false,
           "in_structured_search": null,
           "in_fulltext_search": null,
-          "in_expert_search": true
+          "in_expert_search": true,
+          "translations": null
         }
       }
     },
@@ -482,6 +691,8 @@
       "main": false,
       "controls": {
         "rechnungsnummer": {
+          "kind": "textcontrol",
+          "url": "https://ci04.ci.xist4c.de/rest/v1/apps/6a7427629e38d65ce01b0889/controls/rechnungsnummer",
           "identifier": "rechnungsnummer",
           "label": "Rechnungsnummer",
           "type": "string",
@@ -494,9 +705,12 @@
           "in_text": true,
           "in_structured_search": null,
           "in_fulltext_search": true,
-          "in_expert_search": true
+          "in_expert_search": true,
+          "translations": null
         },
         "rechnungsdatum": {
+          "kind": "datecontrol",
+          "url": "https://ci04.ci.xist4c.de/rest/v1/apps/6a7427629e38d65ce01b0889/controls/rechnungsdatum",
           "identifier": "rechnungsdatum",
           "label": "Rechnungsdatum",
           "type": "date",
@@ -509,9 +723,12 @@
           "in_text": true,
           "in_structured_search": null,
           "in_fulltext_search": true,
-          "in_expert_search": true
+          "in_expert_search": true,
+          "translations": null
         },
         "nettobetrag": {
+          "kind": "numbercontrol",
+          "url": "https://ci04.ci.xist4c.de/rest/v1/apps/6a7427629e38d65ce01b0889/controls/nettobetrag",
           "identifier": "nettobetrag",
           "label": "Nettobetrag (€)",
           "type": "number",
@@ -525,9 +742,12 @@
           "in_structured_search": null,
           "in_fulltext_search": true,
           "in_expert_search": true,
+          "translations": null,
           "precision": null
         },
         "mwst_satz": {
+          "kind": "lookupradiocontrol",
+          "url": "https://ci04.ci.xist4c.de/rest/v1/apps/6a7427629e38d65ce01b0889/controls/mwst_satz",
           "identifier": "mwst_satz",
           "label": "Mehrwertsteuersatz",
           "type": "lookup",
@@ -541,13 +761,36 @@
           "in_structured_search": null,
           "in_fulltext_search": true,
           "in_expert_search": true,
+          "translations": null,
           "lookup_data": {
-            "mwst_7": "7 %",
             "mwst_19": "19 %",
+            "mwst_7": "7 %",
             "mwst_0": "0 %"
+          },
+          "lookup_items": {
+            "mwst_19": {
+              "kind": "lookupitem",
+              "url": null,
+              "label": "19 %",
+              "translations": null
+            },
+            "mwst_7": {
+              "kind": "lookupitem",
+              "url": null,
+              "label": "7 %",
+              "translations": null
+            },
+            "mwst_0": {
+              "kind": "lookupitem",
+              "url": null,
+              "label": "0 %",
+              "translations": null
+            }
           }
         },
         "mwst_betrag": {
+          "kind": "numbercontrol",
+          "url": "https://ci04.ci.xist4c.de/rest/v1/apps/6a7427629e38d65ce01b0889/controls/mwst_betrag",
           "identifier": "mwst_betrag",
           "label": "Mehrwertsteuerbetrag (€)",
           "type": "number",
@@ -561,9 +804,12 @@
           "in_structured_search": null,
           "in_fulltext_search": null,
           "in_expert_search": true,
+          "translations": null,
           "precision": null
         },
         "gesamtbetrag": {
+          "kind": "numbercontrol",
+          "url": "https://ci04.ci.xist4c.de/rest/v1/apps/6a7427629e38d65ce01b0889/controls/gesamtbetrag",
           "identifier": "gesamtbetrag",
           "label": "Gesamtbetrag (€)",
           "type": "number",
@@ -577,9 +823,12 @@
           "in_structured_search": null,
           "in_fulltext_search": null,
           "in_expert_search": true,
+          "translations": null,
           "precision": null
         },
         "zahlungsstatus": {
+          "kind": "lookupselectcontrol",
+          "url": "https://ci04.ci.xist4c.de/rest/v1/apps/6a7427629e38d65ce01b0889/controls/zahlungsstatus",
           "identifier": "zahlungsstatus",
           "label": "Zahlungsstatus",
           "type": "lookup",
@@ -593,15 +842,50 @@
           "in_structured_search": null,
           "in_fulltext_search": null,
           "in_expert_search": true,
+          "translations": null,
           "lookup_data": {
             "offen": "Offen",
             "bezahlt": "Bezahlt",
             "ueberfaellig": "Überfällig",
             "teilbezahlt": "Teilbezahlt",
             "storniert": "Storniert"
+          },
+          "lookup_items": {
+            "offen": {
+              "kind": "lookupitem",
+              "url": null,
+              "label": "Offen",
+              "translations": null
+            },
+            "bezahlt": {
+              "kind": "lookupitem",
+              "url": null,
+              "label": "Bezahlt",
+              "translations": null
+            },
+            "ueberfaellig": {
+              "kind": "lookupitem",
+              "url": null,
+              "label": "Überfällig",
+              "translations": null
+            },
+            "teilbezahlt": {
+              "kind": "lookupitem",
+              "url": null,
+              "label": "Teilbezahlt",
+              "translations": null
+            },
+            "storniert": {
+              "kind": "lookupitem",
+              "url": null,
+              "label": "Storniert",
+              "translations": null
+            }
           }
         },
         "zahlungsdatum": {
+          "kind": "datecontrol",
+          "url": "https://ci04.ci.xist4c.de/rest/v1/apps/6a7427629e38d65ce01b0889/controls/zahlungsdatum",
           "identifier": "zahlungsdatum",
           "label": "Zahlungsdatum",
           "type": "date",
@@ -614,9 +898,12 @@
           "in_text": false,
           "in_structured_search": null,
           "in_fulltext_search": null,
-          "in_expert_search": true
+          "in_expert_search": true,
+          "translations": null
         },
         "zahlungsart": {
+          "kind": "lookupselectcontrol",
+          "url": "https://ci04.ci.xist4c.de/rest/v1/apps/6a7427629e38d65ce01b0889/controls/zahlungsart",
           "identifier": "zahlungsart",
           "label": "Zahlungsart",
           "type": "lookup",
@@ -630,20 +917,49 @@
           "in_structured_search": null,
           "in_fulltext_search": null,
           "in_expert_search": true,
+          "translations": null,
           "lookup_data": {
             "bar": "Barzahlung",
             "ec_karte": "EC-Karte",
             "ueberweisung": "Überweisung",
             "kreditkarte": "Kreditkarte"
+          },
+          "lookup_items": {
+            "bar": {
+              "kind": "lookupitem",
+              "url": null,
+              "label": "Barzahlung",
+              "translations": null
+            },
+            "ec_karte": {
+              "kind": "lookupitem",
+              "url": null,
+              "label": "EC-Karte",
+              "translations": null
+            },
+            "ueberweisung": {
+              "kind": "lookupitem",
+              "url": null,
+              "label": "Überweisung",
+              "translations": null
+            },
+            "kreditkarte": {
+              "kind": "lookupitem",
+              "url": null,
+              "label": "Kreditkarte",
+              "translations": null
+            }
           }
         },
         "kunde": {
+          "kind": "applookupselectcontrol",
+          "url": "https://ci04.ci.xist4c.de/rest/v1/apps/6a7427629e38d65ce01b0889/controls/kunde",
           "identifier": "kunde",
           "label": "Kunde",
           "type": "applookup",
           "subtype": "select",
           "fulltype": "applookup/select",
-          "description": "A reference to a LivingApp record from the target lookup app 'Kundenverwaltung' with the id `6a74271e62989e799a49b8af` (or `null`/`None`).\n\nThe field value will be a valid record URL in the form `https://ci04.ci.xist4c.de/rest/apps/6a74271e62989e799a49b8af/records/<record-id>` (or `null`/`None`).\n\nWhen writing, either pass a record URL through exactly as this API returned it, or send the portable relative form `/apps/6a74271e62989e799a49b8af/records/<record-id>`. Other equivalent record-URL forms are accepted as well.\n\nDisplayed as single-select field in HTML pages.",
+          "description": "A reference to a LivingApp record from the target lookup app 'Kundenverwaltung' with the id `6a74271e62989e799a49b8af` (or `null`/`None`).\n\nThe field value will be a valid record URL in the form `https://ci04.ci.xist4c.de/rest/v1/apps/6a74271e62989e799a49b8af/records/<record-id>` (or `null`/`None`).\n\nWhen writing, either pass a record URL through exactly as this API returned it, or send the portable relative form `/apps/6a74271e62989e799a49b8af/records/<record-id>`. Other equivalent record-URL forms are accepted as well.\n\nDisplayed as single-select field in HTML pages.",
           "required": true,
           "in_list": false,
           "in_mobile_list": false,
@@ -651,15 +967,19 @@
           "in_structured_search": null,
           "in_fulltext_search": null,
           "in_expert_search": true,
-          "lookup_app": "https://ci04.ci.xist4c.de/rest/apps/6a74271e62989e799a49b8af"
+          "translations": null,
+          "lookup_app": "https://ci04.ci.xist4c.de/rest/v1/apps/6a74271e62989e799a49b8af",
+          "on_delete": null
         },
         "auftrag": {
+          "kind": "applookupselectcontrol",
+          "url": "https://ci04.ci.xist4c.de/rest/v1/apps/6a7427629e38d65ce01b0889/controls/auftrag",
           "identifier": "auftrag",
           "label": "Zugehöriger Auftrag",
           "type": "applookup",
           "subtype": "select",
           "fulltype": "applookup/select",
-          "description": "A reference to a LivingApp record from the target lookup app 'Auftragsverwaltung' with the id `6a742761b516da671500b6db` (or `null`/`None`).\n\nThe field value will be a valid record URL in the form `https://ci04.ci.xist4c.de/rest/apps/6a742761b516da671500b6db/records/<record-id>` (or `null`/`None`).\n\nWhen writing, either pass a record URL through exactly as this API returned it, or send the portable relative form `/apps/6a742761b516da671500b6db/records/<record-id>`. Other equivalent record-URL forms are accepted as well.\n\nDisplayed as single-select field in HTML pages.",
+          "description": "A reference to a LivingApp record from the target lookup app 'Auftragsverwaltung' with the id `6a742761b516da671500b6db` (or `null`/`None`).\n\nThe field value will be a valid record URL in the form `https://ci04.ci.xist4c.de/rest/v1/apps/6a742761b516da671500b6db/records/<record-id>` (or `null`/`None`).\n\nWhen writing, either pass a record URL through exactly as this API returned it, or send the portable relative form `/apps/6a742761b516da671500b6db/records/<record-id>`. Other equivalent record-URL forms are accepted as well.\n\nDisplayed as single-select field in HTML pages.",
           "required": false,
           "in_list": false,
           "in_mobile_list": false,
@@ -667,9 +987,13 @@
           "in_structured_search": null,
           "in_fulltext_search": null,
           "in_expert_search": true,
-          "lookup_app": "https://ci04.ci.xist4c.de/rest/apps/6a742761b516da671500b6db"
+          "translations": null,
+          "lookup_app": "https://ci04.ci.xist4c.de/rest/v1/apps/6a742761b516da671500b6db",
+          "on_delete": null
         },
         "rechnung_pdf": {
+          "kind": "filecontrol",
+          "url": "https://ci04.ci.xist4c.de/rest/v1/apps/6a7427629e38d65ce01b0889/controls/rechnung_pdf",
           "identifier": "rechnung_pdf",
           "label": "Rechnungs-PDF",
           "type": "file",
@@ -682,9 +1006,12 @@
           "in_text": false,
           "in_structured_search": null,
           "in_fulltext_search": null,
-          "in_expert_search": true
+          "in_expert_search": true,
+          "translations": null
         },
         "rechnung_notizen": {
+          "kind": "textareacontrol",
+          "url": "https://ci04.ci.xist4c.de/rest/v1/apps/6a7427629e38d65ce01b0889/controls/rechnung_notizen",
           "identifier": "rechnung_notizen",
           "label": "Interne Notizen",
           "type": "string",
@@ -697,9 +1024,12 @@
           "in_text": false,
           "in_structured_search": null,
           "in_fulltext_search": null,
-          "in_expert_search": true
+          "in_expert_search": true,
+          "translations": null
         },
         "faelligkeitsdatum": {
+          "kind": "datecontrol",
+          "url": "https://ci04.ci.xist4c.de/rest/v1/apps/6a7427629e38d65ce01b0889/controls/faelligkeitsdatum",
           "identifier": "faelligkeitsdatum",
           "label": "Fälligkeitsdatum",
           "type": "date",
@@ -712,7 +1042,8 @@
           "in_text": false,
           "in_structured_search": null,
           "in_fulltext_search": true,
-          "in_expert_search": true
+          "in_expert_search": true,
+          "translations": null
         }
       }
     }

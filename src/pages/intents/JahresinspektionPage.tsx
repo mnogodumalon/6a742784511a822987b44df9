@@ -18,6 +18,7 @@ import { enrichFahrzeugverwaltung } from '@/lib/enrich';
 import type { EnrichedFahrzeugverwaltung } from '@/types/enriched';
 import { LivingAppsService, createRecordUrl, extractRecordId } from '@/services/livingAppsService';
 import { APP_IDS, LOOKUP_OPTIONS } from '@/types/app';
+import { tx } from '@/i18n';
 
 const PRIORITAET_OPTIONS = LOOKUP_OPTIONS['auftragsverwaltung']?.['prioritaet'] ?? [];
 
@@ -61,7 +62,7 @@ export default function JahresinspektionPage() {
 
     const kundeId = extractRecordId(selectedFahrzeug.fields.kunde);
     if (!kundeId) {
-      setSubmitError('Dem Fahrzeug ist kein Kunde zugeordnet. Bitte zuerst auf der Fahrzeugseite ergänzen.');
+      setSubmitError(tx('Dem Fahrzeug ist kein Kunde zugeordnet. Bitte zuerst auf der Fahrzeugseite ergänzen.'));
       return;
     }
 
@@ -72,7 +73,7 @@ export default function JahresinspektionPage() {
       const result = await LivingAppsService.createAuftragsverwaltungEntry({
         auftragsnummer,
         auftragstyp: 'jahresinspektion',
-        arbeitsbeschreibung: 'Jahresinspektion nach Herstellervorgabe',
+        arbeitsbeschreibung: tx('Jahresinspektion nach Herstellervorgabe'),
         wunschtermin,
         status: 'offen',
         prioritaet,
@@ -83,7 +84,7 @@ export default function JahresinspektionPage() {
       await fetchAll();
       setStep(3);
     } catch (e) {
-      setSubmitError('Auftrag konnte nicht angelegt werden. Bitte erneut versuchen.');
+      setSubmitError(tx('Auftrag konnte nicht angelegt werden. Bitte erneut versuchen.'));
     } finally {
       setSubmitting(false);
     }
@@ -102,9 +103,9 @@ export default function JahresinspektionPage() {
 
   return (
     <IntentWizardShell
-      title="Jahresinspektion anlegen"
-      subtitle="Fahrzeug wählen und Wunschtermin festlegen"
-      steps={[{ label: 'Fahrzeug' }, { label: 'Termin & Auftrag' }, { label: 'Fertig' }]}
+      title={tx('Jahresinspektion anlegen')}
+      subtitle={tx('Fahrzeug wählen und Wunschtermin festlegen')}
+      steps={[{ label: tx('Fahrzeug') }, { label: tx('Termin & Auftrag') }, { label: tx('Fertig') }]}
       currentStep={step}
       onStepChange={setStep}
       loading={loading}
@@ -122,12 +123,12 @@ export default function JahresinspektionPage() {
             subtitle: fz.kundeName ?? undefined,
             icon: <IconCar size={20} className="text-primary" />,
             stats: fz.fields.kilometerstand
-              ? [{ label: 'km', value: fz.fields.kilometerstand.toLocaleString('de-DE') }]
+              ? [{ label: tx('km'), value: fz.fields.kilometerstand.toLocaleString('de-DE') }]
               : [],
           }))}
           onSelect={handleFahrzeugSelect}
-          searchPlaceholder="Kennzeichen, Marke oder Modell suchen …"
-          emptyText="Kein Fahrzeug gefunden"
+          searchPlaceholder={tx('Kennzeichen, Marke oder Modell suchen …')}
+          emptyText={tx('Kein Fahrzeug gefunden')}
           emptyIcon={<IconCar size={32} className="text-muted-foreground" />}
         />
       )}
@@ -153,7 +154,7 @@ export default function JahresinspektionPage() {
                 className="ml-auto text-xs text-muted-foreground underline shrink-0"
                 onClick={() => setStep(1)}
               >
-                Ändern
+                {tx('Ändern')}
               </button>
             </div>
 
@@ -161,7 +162,7 @@ export default function JahresinspektionPage() {
             <div className="space-y-2">
               <Label htmlFor="wunschtermin" className="flex items-center gap-1.5">
                 <IconCalendar size={16} className="shrink-0" />
-                Wunschtermin
+                {tx('Wunschtermin')}
               </Label>
               <Input
                 id="wunschtermin"
@@ -173,20 +174,20 @@ export default function JahresinspektionPage() {
 
             {/* Auftragsnummer */}
             <div className="space-y-2">
-              <Label htmlFor="auftragsnummer">Auftragsnummer</Label>
+              <Label htmlFor="auftragsnummer">{tx('Auftragsnummer')}</Label>
               <Input
                 id="auftragsnummer"
                 type="text"
                 value={auftragsnummer}
                 onChange={e => setAuftragsnummer(e.target.value)}
-                placeholder="AU-YYYY-MM-DD-001"
+                placeholder={tx('AU-YYYY-MM-DD-001')}
               />
-              <p className="text-xs text-muted-foreground">Automatisch vorgeschlagen — kann manuell geändert werden.</p>
+              <p className="text-xs text-muted-foreground">{tx('Automatisch vorgeschlagen — kann manuell geändert werden.')}</p>
             </div>
 
             {/* Priorität */}
             <div className="space-y-2">
-              <Label>Priorität</Label>
+              <Label>{tx('Priorität')}</Label>
               <div className="flex gap-2 flex-wrap">
                 {PRIORITAET_OPTIONS.map(opt => (
                   <button
@@ -219,21 +220,21 @@ export default function JahresinspektionPage() {
                 onClick={() => setStep(1)}
                 className="flex-1 sm:flex-none"
               >
-                Zurück
+                {tx('Zurück')}
               </Button>
               <Button
                 onClick={handleSubmit}
                 disabled={submitting || !wunschtermin || !auftragsnummer}
                 className="flex-1"
               >
-                {submitting ? 'Auftrag wird angelegt …' : 'Auftrag anlegen'}
+                {submitting ? tx('Auftrag wird angelegt …') : tx('Auftrag anlegen')}
               </Button>
             </div>
           </div>
         ) : (
           <div className="text-center py-12 space-y-3">
-            <p className="text-sm text-muted-foreground">Dieser Schritt braucht die Auswahl aus Schritt 1.</p>
-            <Button variant="outline" onClick={() => setStep(1)}>Neu starten</Button>
+            <p className="text-sm text-muted-foreground">{tx('Dieser Schritt braucht die Auswahl aus Schritt 1.')}</p>
+            <Button variant="outline" onClick={() => setStep(1)}>{tx('Neu starten')}</Button>
           </div>
         )
       )}
@@ -248,9 +249,9 @@ export default function JahresinspektionPage() {
               </div>
             </div>
             <div className="space-y-2">
-              <h2 className="text-xl font-semibold">Auftrag angelegt!</h2>
+              <h2 className="text-xl font-semibold">{tx('Auftrag angelegt!')}</h2>
               <p className="text-muted-foreground text-sm">
-                Die Jahresinspektion für{' '}
+                {tx('Die Jahresinspektion für')}{' '}
                 <span className="font-medium text-foreground">
                   {[
                     selectedFahrzeug?.fields.kennzeichen,
@@ -260,11 +261,11 @@ export default function JahresinspektionPage() {
                     .filter(Boolean)
                     .join(' ')}
                 </span>{' '}
-                wurde erfolgreich erfasst.
+                {tx('wurde erfolgreich erfasst.')}
               </p>
               {wunschtermin && (
                 <p className="text-sm text-muted-foreground">
-                  Wunschtermin:{' '}
+                  {tx('Wunschtermin:')}{' '}
                   <span className="font-medium text-foreground">
                     {format(new Date(wunschtermin), "dd.MM.yyyy 'um' HH:mm 'Uhr'")}
                   </span>
@@ -273,17 +274,17 @@ export default function JahresinspektionPage() {
             </div>
             <div className="flex flex-col sm:flex-row gap-3 justify-center">
               <Button onClick={handleReset} variant="outline">
-                Neue Jahresinspektion
+                {tx('Neue Jahresinspektion')}
               </Button>
               <Button asChild>
-                <a href="#/">Zurück zum Dashboard</a>
+                <a href="#/">{tx('Zurück zum Dashboard')}</a>
               </Button>
             </div>
           </div>
         ) : (
           <div className="text-center py-12 space-y-3">
-            <p className="text-sm text-muted-foreground">Dieser Schritt braucht die Auswahl aus Schritt 2.</p>
-            <Button variant="outline" onClick={() => setStep(2)}>Zurück</Button>
+            <p className="text-sm text-muted-foreground">{tx('Dieser Schritt braucht die Auswahl aus Schritt 2.')}</p>
+            <Button variant="outline" onClick={() => setStep(2)}>{tx('Zurück')}</Button>
           </div>
         )
       )}
